@@ -1,6 +1,11 @@
 # AGENTS.md: corazoncp-landing
 
-Public landing page for **El Corazón como Portal** (`corazoncp/corazoncp-landing`, mirrored publicly to GitHub).
+Public landing page for **El Corazón como Portal** (`corazoncp/corazoncp-landing`, pull-mirrored to self-hosted Gitea).
+
+```yaml
+# Planning Contract (owned by projects)
+project_number: 1
+```
 
 ## Rules for working in this repo
 - **Acceptance criteria:** Implement strictly against [`docs/specs/landing-page-brief.md`](./docs/specs/landing-page-brief.md). Never invent service copy, pricing, schedules, or contact numbers.

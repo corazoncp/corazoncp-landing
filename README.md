@@ -49,5 +49,5 @@ direnv exec . pnpm build
 
 ## 🗺️ Project Tracking
 
-- Global organization board: [El Corazón como Portal — Roadmap](https://gitea.roadtotech.me/corazoncp/-/projects/5)
+- Global organization board: [El Corazón como Portal — Roadmap](https://github.com/orgs/corazoncp/projects/1)
 - Milestone: `v1-public-landing`
