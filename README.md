@@ -1,53 +1,57 @@
 # corazoncp-landing
 
-The public-facing marketing and discovery website for **El Corazón como Portal** (Azucena Sánchez — Seva Surpreet Kaur).
+Public website for **El Corazón como Portal** (Azucena Sánchez — Seva Surpreet Kaur), live at [elcorazoncomoportal.com](https://elcorazoncomoportal.com).
 
 ---
 
-## 🎯 Deliverable Objective
+## Purpose & Current Capabilities
 
-To deliver a high-converting, serene, and responsive mobile-first landing page that:
-1. Conveys Seva Surpreet Kaur's grounded spiritual authority and journey from national television production to holistic therapies.
-2. Curates her approved 5-card outcome-first service catalog (Oidaterapia, Kundalini Yoga, Barras de Access®, Procesos de Cuerpo, Meditaciones Personalizadas) and complementary paths.
-3. Connects prospective clients directly to a conversation via WhatsApp (`+57 321 542 8972`) without form friction, backed by a serverless contact intake.
+A static-first, mobile-first Spanish website built to introduce Azu's holistic practice and convert visitors directly into WhatsApp Business conversations (`+57 321 542 8972`) without form friction:
 
-For full product specifications and acceptance criteria:
-- [Landing Page Brief](./docs/specs/landing-page-brief.md)
-- [Visual Canvas & Layout Specifications](./docs/specs/visual-canvas-and-layout.md)
-- [Awwwards Creative Jury Critiques](./docs/specs/awwwards-critiques/)
+- **Grounded Brand Narrative:** Hero and section structure aligned with Azu's approved copy and brand palette (`Porcelain Mist` `#F4F1EA`, `Gris Oscuro` `#303030`).
+- **Outcome-First Service Catalog:** 5-card service grid and complementary paths with per-service pre-filled WhatsApp inquiry links.
+- **Static Edge Delivery:** Zero runtime JS dependencies or backend services on `main`; deployed automatically to Cloudflare Pages.
 
 ---
 
-## 🏗️ Technical Architecture & Stack
+## Technical Stack
 
-- **Toolchain:** Static-first web application powered by Vite+ (`vp`) with Tailwind CSS v4 design tokens.
-- **Code Quality & Linter:** Biome (`biome check .`) for formatting and strict linting.
-- **Testing:** Hermetic native Node.js test runner (`node:test`) validating structural invariants, conversion deep links, phone number isolation, and accessibility targets.
-- **Hosting & CI/CD:** Deployed automatically to Cloudflare Pages on push; custom domain `elcorazoncomoportal.com`.
+- **Build & Dev:** [Vite+](https://vite.dev) (`vp`) with Tailwind CSS v4 (`@tailwindcss/vite`).
+- **Linting & Formatting:** Biome (`biome check .`).
+- **Contract Tests:** Hermetic `node:test` suites (`tests/*.test.js`) asserting against built `dist/` output via `pretest: vp build`.
+- **Hosting & Security:** Cloudflare Pages with static security headers (`public/_headers`) and `public/robots.txt`.
 
 ---
 
-## 💻 Developer Commands
+## Developer Commands
 
-Running with Nix flakes and `direnv`:
+With Nix flakes and `direnv` enabled:
 
 ```bash
 # Start local development server
 direnv exec . pnpm dev
 
-# Run automated acceptance test suite (hermetic build + node:test)
+# Run automated contract tests (builds dist/ first via pretest)
 direnv exec . pnpm test
 
-# Run linter and formatter
+# Run linter and formatter checks
 direnv exec . pnpm lint
 
-# Production build
+# Production build and local preview
 direnv exec . pnpm build
+direnv exec . pnpm preview
 ```
 
 ---
 
-## 🗺️ Project Tracking
+## Repository Navigation
 
-- Global organization board: [El Corazón como Portal — Roadmap](https://github.com/orgs/corazoncp/projects/1)
-- Milestone: `v1-public-landing`
+- **Repository Rules & Planning Contract:** [`AGENTS.md`](./AGENTS.md)
+- **Active Specifications (`docs/specs/`):**
+  - [Landing Page Brief](./docs/specs/landing-page-brief.md)
+  - [Visual Canvas & Layout Specifications](./docs/specs/visual-canvas-and-layout.md)
+  - [Slice 3 Disambiguation & Reconciliation](./docs/specs/slice-3-disambiguation-and-reconciliation.md)
+  - [Kundalini Yoga & «Volver a ti» Integration Design](./docs/specs/kundalini-volver-a-ti-design.md)
+- **Project Tracking:**
+  - Organization Board: [El Corazón como Portal — Roadmap](https://github.com/orgs/corazoncp/projects/1)
+  - Repository Milestones: [corazoncp-landing/milestones](https://github.com/corazoncp/corazoncp-landing/milestones)
