@@ -100,7 +100,7 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
         'Philosophy block must be inside a section',
       );
 
-      const philosophyChunk = mainHtml.slice(Math.max(0, philosophyIdx - 300), sectionEnd);
+      const philosophyChunk = mainHtml.slice(blockStart, sectionEnd);
 
       // Why: breaking card fatigue requires removing the white bordered card container around the philosophy prose.
       const containerMatch = philosophyChunk.match(
@@ -253,11 +253,45 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
       }
 
       // Why: alternating desktop rows keep DOM order 01->06 while swapping image/copy sides via md:order-*.
-      assert.match(
-        timelineSection,
-        /\bmd:order-(?:1|2|first|last)\b/,
-        'Timeline must use md:order-* classes for alternating desktop layout',
+      const articles = [...timelineSection.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/gi)].map(
+        (m) => m[0],
       );
+      const photoRows = articles.filter((article) => /<img\b/i.test(article));
+      assert.equal(
+        photoRows.length,
+        4,
+        `Timeline must contain exactly 4 photo <article> rows (01, 04, 05, 06), found ${photoRows.length}`,
+      );
+
+      const expectedAlternation = [
+        { num: '01', imgOrder: /\bmd:order-(?:1|first)\b/, proseOrder: /\bmd:order-(?:2|last)\b/ },
+        { num: '04', imgOrder: /\bmd:order-(?:2|last)\b/, proseOrder: /\bmd:order-(?:1|first)\b/ },
+        { num: '05', imgOrder: /\bmd:order-(?:1|first)\b/, proseOrder: /\bmd:order-(?:2|last)\b/ },
+        { num: '06', imgOrder: /\bmd:order-(?:2|last)\b/, proseOrder: /\bmd:order-(?:1|first)\b/ },
+      ];
+
+      for (const [idx, row] of photoRows.entries()) {
+        const expected = expectedAlternation[idx];
+        const cols = [...row.matchAll(/<div\b[^>]*\bmd:col-span-6\b[^>]*>/gi)].map((m) => m[0]);
+        assert.equal(
+          cols.length,
+          2,
+          `Timeline photo row ${expected.num} must have 2 md:col-span-6 columns, found ${cols.length}`,
+        );
+
+        const imgColClass = getAttr(cols[0], 'class');
+        const proseColClass = getAttr(cols[1], 'class');
+        assert.match(
+          imgColClass,
+          expected.imgOrder,
+          `Timeline row ${expected.num} image column must use ${expected.imgOrder}, got "${imgColClass}"`,
+        );
+        assert.match(
+          proseColClass,
+          expected.proseOrder,
+          `Timeline row ${expected.num} prose column must use ${expected.proseOrder}, got "${proseColClass}"`,
+        );
+      }
     },
   );
 
