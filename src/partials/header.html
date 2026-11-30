@@ -1,5 +1,11 @@
 <!-- Section 01: Header & Minimal Nav -->
-<header class="sticky top-0 z-40 border-b border-sage/30 bg-sage/15 backdrop-blur-md">
+<a
+  href="#main"
+  class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ivory focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-forest focus:shadow-lg"
+>
+  Saltar al contenido
+</a>
+<header class="sticky top-0 z-40 border-b border-sage/30 bg-ivory/95 backdrop-blur-md">
   <!-- Why: lg (1024px) desktop nav breakpoint + shrink-0 on the brand + gap-4 prevents brand/nav overlap at 768px–1018px. -->
   <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
     <!-- Why: the full brand title stays in the header row at 375px; only the nav collapses. -->
@@ -22,12 +28,12 @@
       </button>
       <!-- Why: a single nav tree keeps screen-reader and visual order aligned at every breakpoint. -->
       <ul id="site-menu" class="hidden absolute inset-x-0 top-full z-40 flex-col space-y-4 border-b border-sage/30 bg-ivory/95 px-6 py-5 text-sm font-medium text-forest shadow-lg backdrop-blur-md lg:static lg:flex lg:flex-row lg:items-center lg:gap-8 lg:space-y-0 lg:border-b-0 lg:bg-transparent lg:p-0 lg:shadow-none">
-        <li><a href="/#servicios" class="block transition hover:text-emerald">Servicios</a></li>
-        <li><a href="/kundalini/" data-nav-current="kundalini" class="block transition hover:text-emerald">Kundalini Yoga</a></li>
-        <li><a href="/#otros-espacios" class="block transition hover:text-emerald">Otros Espacios</a></li>
-        <li><a href="/#acerca" class="block transition hover:text-emerald">Acerca de Azu</a></li>
-        <li><a href="/#filosofia" class="block transition hover:text-emerald">Filosofía</a></li>
-        <li><a href="/#contacto" class="block transition hover:text-emerald">Contacto</a></li>
+        <li><a href="/#servicios" class="block py-2.5 lg:py-1.5 transition hover:text-emerald">Servicios</a></li>
+        <li><a href="/kundalini/" data-nav-current="kundalini" class="block py-2.5 lg:py-1.5 transition hover:text-emerald">Kundalini Yoga</a></li>
+        <li><a href="/#otros-espacios" class="block py-2.5 lg:py-1.5 transition hover:text-emerald">Otros Espacios</a></li>
+        <li><a href="/#acerca" class="block py-2.5 lg:py-1.5 transition hover:text-emerald">Acerca de Azu</a></li>
+        <li><a href="/#filosofia" class="block py-2.5 lg:py-1.5 transition hover:text-emerald">Filosofía</a></li>
+        <li><a href="/#contacto" class="block py-2.5 lg:py-1.5 transition hover:text-emerald">Contacto</a></li>
       </ul>
     </nav>
   </div>

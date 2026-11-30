@@ -96,15 +96,16 @@ test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary 
   await t.test(
     'Criterion 2: Hero & Header Polish (contrast wash, clean subtitle hook, enlarged quote text-sm/md/lg)',
     () => {
-      // 1. Sticky Navigation Bar with translucent green tint wash
+      // 1. Sticky Navigation Bar with WCAG-legible ivory wash
+      // Why: Issue #11 replaces the low-contrast green tint wash with bg-ivory/95 for dark link legibility.
       const headerMatch = indexHtml.match(/<header[^>]*class="([^"]*)"/i);
       assert.ok(headerMatch, 'Header must exist with class attribute');
       const headerClasses = headerMatch[1];
       assert.match(headerClasses, /sticky/i, 'Header must be sticky');
       assert.match(
         headerClasses,
-        /(bg-sage\/\d+|bg-emerald\/\d+)/i,
-        'Header must use translucent green tint wash (bg-sage/* or bg-emerald/*)',
+        /bg-ivory\/95/i,
+        'Header must use WCAG-legible ivory wash (bg-ivory/95)',
       );
       assert.match(headerClasses, /backdrop-blur/i, 'Header must retain backdrop-blur');
       assert.match(headerClasses, /border-b/i, 'Header must have border-b');
