@@ -372,7 +372,7 @@ test('Issue #5 AC #2 & #3: disclosure menu behavior and accessibility style cont
   );
 
   await t.test(
-    'built header defines #site-menu with collapsed mobile panel and desktop md:flex override',
+    'built header defines #site-menu with collapsed mobile panel and desktop lg:flex override',
     () => {
       const distHtml = readRequired(distIndexPath);
       const menuTag = openingTagById(distHtml, 'site-menu');
@@ -384,8 +384,8 @@ test('Issue #5 AC #2 & #3: disclosure menu behavior and accessibility style cont
         '#site-menu must start collapsed with the .hidden class',
       );
       assert.ok(
-        menuClasses.has('md:flex') && menuClasses.has('md:static'),
-        '#site-menu must restore static flex navigation at md and above',
+        menuClasses.has('lg:flex') && menuClasses.has('lg:static'),
+        '#site-menu must restore static flex navigation at lg and above',
       );
       assert.ok(
         menuClasses.has('absolute') && menuClasses.has('top-full'),
@@ -399,7 +399,7 @@ test('Issue #5 AC #2 & #3: disclosure menu behavior and accessibility style cont
   );
 
   await t.test(
-    'built header exposes disclosure button for #site-menu with required ARIA attributes and md:hidden',
+    'built header exposes disclosure button for #site-menu with required ARIA attributes and lg:hidden',
     () => {
       const distHtml = readRequired(distIndexPath);
       const toggleTag = [...distHtml.matchAll(/<button\b[^>]*>/gi)]
@@ -419,8 +419,8 @@ test('Issue #5 AC #2 & #3: disclosure menu behavior and accessibility style cont
         'Disclosure button must expose the approved Spanish accessible name',
       );
       assert.ok(
-        classTokens(toggleTag).has('md:hidden'),
-        'Disclosure button must be hidden from md and above, where the nav is always visible',
+        classTokens(toggleTag).has('lg:hidden'),
+        'Disclosure button must be hidden from lg and above, where the nav is always visible',
       );
     },
   );
@@ -429,6 +429,15 @@ test('Issue #5 AC #2 & #3: disclosure menu behavior and accessibility style cont
     'built header places disclosure button inside <nav> so the header flex row has two children',
     () => {
       const distHtml = readRequired(distIndexPath);
+      const headerInnerTag = distHtml.match(
+        /<header\b[^>]*>\s*(?:<!--[\s\S]*?-->\s*)*(<div\b[^>]*>)/i,
+      )?.[1];
+      assert.ok(headerInnerTag, 'Built index.html must render the header inner flex container');
+      assert.ok(
+        classTokens(headerInnerTag).has('gap-4'),
+        'Header flex container must include gap-4 to keep spacing between brand and nav',
+      );
+
       const navInner = distHtml.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/i)?.[1];
       assert.ok(navInner, 'Built index.html must render a <nav> element');
       assert.match(
@@ -462,9 +471,14 @@ test('Issue #5 AC #2 & #3: disclosure menu behavior and accessibility style cont
       );
 
       const brandClasses = classTokens(brandLink.match(/<a\b[^>]*>/i)?.[0] ?? '');
+      assert.ok(
+        brandClasses.has('shrink-0'),
+        'Brand link must include shrink-0 so it does not compress at intermediate viewports',
+      );
       for (const className of [
         'hidden',
         'md:hidden',
+        'lg:hidden',
         'invisible',
         'sr-only',
         'truncate',
