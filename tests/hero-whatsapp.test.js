@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-const indexPath = path.resolve('index.html');
+// Why: assertions target the built deployable artifact so partial expansion and
+// build-time transformations are covered by the same checks as hero markup.
+const indexPath = path.resolve('dist/index.html');
 const indexHtml = fs.readFileSync(indexPath, 'utf-8');
 
 test('Slice 2 Acceptance Criteria: Hero and WhatsApp Flow', async (t) => {

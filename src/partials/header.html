@@ -1,0 +1,33 @@
+<!-- Section 01: Header & Minimal Nav -->
+<header class="sticky top-0 z-40 border-b border-sage/30 bg-sage/15 backdrop-blur-md">
+  <!-- Why: lg (1024px) desktop nav breakpoint + shrink-0 on the brand + gap-4 prevents brand/nav overlap at 768px–1018px. -->
+  <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
+    <!-- Why: the full brand title stays in the header row at 375px; only the nav collapses. -->
+    <a href="/" data-nav-current="home" class="flex shrink-0 items-center gap-3">
+      <img src="/img/logo.png" alt="Logo El Corazón como Portal" class="h-10 w-10 object-contain" />
+      <span class="font-display text-sm font-bold tracking-wide uppercase whitespace-nowrap text-forest sm:text-xl sm:tracking-wider">El Corazón como Portal</span>
+    </a>
+    <nav aria-label="Navegación principal">
+      <!-- Why: keeping the toggle inside <nav> leaves only two flex children in the header row so the toggle stays flush right on 430px–767px viewports instead of floating between the brand link and a 0px <nav>. -->
+      <button
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-menu"
+        aria-label="Abrir menú de navegación"
+        class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-forest transition hover:bg-sage/20 lg:hidden"
+      >
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+      <!-- Why: a single nav tree keeps screen-reader and visual order aligned at every breakpoint. -->
+      <ul id="site-menu" class="hidden absolute inset-x-0 top-full z-40 flex-col space-y-4 border-b border-sage/30 bg-ivory/95 px-6 py-5 text-sm font-medium text-forest shadow-lg backdrop-blur-md lg:static lg:flex lg:flex-row lg:items-center lg:gap-8 lg:space-y-0 lg:border-b-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+        <li><a href="/#servicios" class="block transition hover:text-emerald">Servicios</a></li>
+        <li><a href="/#otros-espacios" class="block transition hover:text-emerald">Otros Espacios</a></li>
+        <li><a href="/#acerca" class="block transition hover:text-emerald">Acerca de Azu</a></li>
+        <li><a href="/#filosofia" class="block transition hover:text-emerald">Filosofía</a></li>
+        <li><a href="/#contacto" class="block transition hover:text-emerald">Contacto</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>

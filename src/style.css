@@ -20,3 +20,45 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
+
+html {
+  /* Why: in-page anchors must land below the sticky header, not underneath it. */
+  scroll-padding-top: 5.5rem;
+}
+
+a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-emerald);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}
+
+label[for="accept-disclaimer"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  accent-color: var(--color-emerald);
+}
+
+a[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
