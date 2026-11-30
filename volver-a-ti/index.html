@@ -21,13 +21,8 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Volver a ti — Acompañamiento personalizado de Kundalini Yoga" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/img/logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Raleway:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap"
-      rel="stylesheet"
-    />
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body class="bg-ivory text-forest selection:bg-emerald/20 selection:text-forest">
@@ -69,10 +64,10 @@
             <div class="flex flex-col sm:flex-row gap-4">
               <a
                 href="#inscripcion"
-                class="inline-flex items-center justify-center gap-2 rounded-full bg-emerald px-8 py-4 text-base font-semibold text-ivory shadow-lg shadow-emerald/25 transition hover:bg-forest"
+                class="group inline-flex items-center justify-center gap-2 rounded-full bg-emerald px-8 py-4 text-base font-semibold text-ivory shadow-lg shadow-emerald/25 transition hover:bg-forest"
               >
                 <span>Iniciar mi proceso</span>
-                <span>→</span>
+                <span class="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
               </a>
               <a
                 href="#paquetes"
@@ -523,9 +518,10 @@
               <div class="mt-6">
                 <a
                   href="#inscripcion"
-                  class="block w-full scroll-mt-24 rounded-full bg-emerald px-6 py-3 text-center text-sm font-semibold text-ivory transition hover:bg-forest"
+                  class="group inline-flex w-full scroll-mt-24 items-center justify-center gap-2 rounded-full bg-emerald px-6 py-3 text-center text-sm font-semibold text-ivory transition hover:bg-forest"
                 >
-                  Ir a inscripción →
+                  <span>Ir a inscripción</span>
+                  <span class="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
                 </a>
               </div>
             </article>
@@ -640,9 +636,10 @@
                 data-disclaimer-gate=""
                 target="_blank"
                 rel="noopener noreferrer"
-                class="flex-1 inline-flex items-center justify-center rounded-full bg-emerald px-6 py-4 text-center text-sm font-semibold text-ivory shadow-md transition hover:bg-forest"
+                class="group flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-emerald px-6 py-4 text-center text-sm font-semibold text-ivory shadow-md transition hover:bg-forest"
               >
-                Coordinar pago por Zelle (WhatsApp) →
+                <span>Coordinar pago por Zelle (WhatsApp)</span>
+                <span class="inline-block transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>
               </a>
               <a
                 href="https://wa.me/573215428972?text=Hola%20Azu,%20quiero%20hacer%20una%20consulta%20sobre%20el%20acompa%C3%B1amiento%20Volver%20a%20ti."
