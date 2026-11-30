@@ -19,6 +19,7 @@ export default defineConfig({
         kundalini: path.resolve(import.meta.dirname, 'kundalini/index.html'),
         volverATi: path.resolve(import.meta.dirname, 'volver-a-ti/index.html'),
         descargo: path.resolve(import.meta.dirname, 'descargo/index.html'),
+        notFound: path.resolve(import.meta.dirname, '404.html'),
       },
     },
   },

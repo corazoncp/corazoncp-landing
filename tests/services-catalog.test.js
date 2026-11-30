@@ -47,24 +47,36 @@ function extractCardByHeading(html, headingText) {
 
 test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary Paths', async (t) => {
   await t.test(
-    'Criterion 1: Brand System Integrity (Google Fonts loaded, Tailwind @theme color tokens)',
+    'Criterion 1: Brand System Integrity (Self-hosted @font-face rules, Tailwind @theme color tokens)',
     () => {
-      // 1. Google Fonts loaded in index.html
-      assert.match(
+      // 1. Self-hosted @font-face rules in built CSS and zero Google Fonts links in index.html
+      // Why: Issue #12 replaces external Google Fonts <link> requests with self-hosted .woff2
+      // @font-face rules for WPO (eliminates render-blocking third-party DNS/TLS/CSS round-trips).
+      assert.doesNotMatch(
         indexHtml,
-        /fonts\.googleapis\.com\/css2\?[^"]*family=Playfair\+Display/i,
-        'index.html must load Playfair Display from Google Fonts',
+        /fonts\.googleapis\.com/i,
+        'dist/index.html must contain zero fonts.googleapis.com links',
       );
-      assert.match(
-        indexHtml,
-        /fonts\.googleapis\.com\/css2\?[^"]*family=Cormorant\+Garamond/i,
-        'index.html must load Cormorant Garamond from Google Fonts',
-      );
-      assert.match(
-        indexHtml,
-        /fonts\.googleapis\.com\/css2\?[^"]*family=Raleway/i,
-        'index.html must load Raleway from Google Fonts',
-      );
+
+      const assetsDir = path.resolve('dist/assets');
+      const cssFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.css'));
+      assert.ok(cssFiles.length > 0, 'dist/assets must contain at least one built CSS file');
+      const builtCss = cssFiles
+        .map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8'))
+        .join('\n');
+      const fontFaceRules = builtCss.match(/@font-face\s*\{[^}]*\}/gi) ?? [];
+
+      for (const family of ['Playfair Display', 'Cormorant Garamond', 'Raleway']) {
+        const hasSelfHostedWoff2 = fontFaceRules.some(
+          (rule) =>
+            new RegExp(`font-family:\\s*["']?${family}["']?`, 'i').test(rule) &&
+            /url\(["']?[^"')]+?\.woff2["']?\)/i.test(rule),
+        );
+        assert.ok(
+          hasSelfHostedWoff2,
+          `built CSS must declare a self-hosted @font-face rule for ${family} pointing to a .woff2 file`,
+        );
+      }
 
       // 2. Custom color tokens in src/style.css @theme
       assert.match(
