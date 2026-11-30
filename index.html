@@ -8,6 +8,19 @@
       name="description"
       content="Sal del automático. Abre tu corazón, recupera tu soberanía. Barras de Access®, Procesos de Cuerpo y Mentorías de Consciencia en Valledupar."
     />
+    <link rel="canonical" href="https://elcorazoncomoportal.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content="El Corazón como Portal — Acompañamiento Consciente en Valledupar" />
+    <meta
+      property="og:description"
+      content="Sal del automático. Abre tu corazón, recupera tu soberanía. Barras de Access®, Procesos de Cuerpo y Mentorías de Consciencia en Valledupar."
+    />
+    <meta property="og:url" content="https://elcorazoncomoportal.com/" />
+    <meta property="og:image" content="https://elcorazoncomoportal.com/img/azu-hero.jpg" />
+    <meta property="og:image:width" content="529" />
+    <meta property="og:image:height" content="530" />
+    <meta property="og:image:alt" content="Azucena Sánchez, facilitadora de El Corazón como Portal" />
     <link rel="icon" type="image/png" href="/img/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -18,38 +31,9 @@
     <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body class="bg-ivory text-forest selection:bg-emerald/20 selection:text-forest">
-    <!-- Floating WhatsApp Action -->
-    <a
-      href="https://wa.me/573215428972?text=Hola%20Azu,%20visit%C3%A9%20tu%20p%C3%A1gina%20y%20me%20gustar%C3%ADa%20conversar%20sobre%20tus%20sesiones."
-      target="_blank"
-      rel="noopener noreferrer"
-      class="fixed bottom-5 right-5 z-50 flex min-h-[48px] min-w-[48px] items-center gap-2.5 rounded-full bg-[#25D366] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-black/20 transition hover:scale-105 hover:bg-[#20ba59] hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-[#25D366]/40 active:scale-95"
-      aria-label="Conversar por WhatsApp con Azucena Sánchez"
-    >
-      <svg class="h-6 w-6 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-        <path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.979-.276-.101-.477-.15-.678.15-.201.301-.778.979-.954 1.18-.176.201-.352.226-.653.075-1.428-.714-2.36-1.272-3.308-2.898-.25-.43.25-.399.715-1.328.075-.15.038-.276-.019-.377-.057-.101-.477-1.155-.653-1.581-.172-.416-.347-.36-.477-.366-.124-.007-.276-.007-.427-.007-.15 0-.395.056-.602.282-.207.226-.791.772-.791 1.884 0 1.112.81 2.186.923 2.337.113.151 1.595 2.435 3.864 3.414.539.233.96.372 1.288.476.541.172 1.034.148 1.423.09.434-.065 1.334-.545 1.522-1.072.188-.528.188-.98.132-1.072-.056-.092-.207-.15-.508-.3zM12.008 2.004c-5.502 0-9.98 4.478-9.98 9.98 0 1.76.459 3.475 1.332 4.992L2.004 22l5.163-1.353a9.948 9.948 0 0 0 4.841 1.337c5.502 0 9.98-4.478 9.98-9.98 0-5.502-4.478-9.98-9.98-9.98zm0 18.293a8.283 8.283 0 0 1-4.226-1.153l-.303-.18-3.141.824.838-3.061-.197-.314a8.275 8.275 0 0 1-1.267-4.409c0-4.573 3.723-8.296 8.296-8.296 4.573 0 8.296 3.723 8.296 8.296 0 4.573-3.723 8.296-8.296 8.296z"/>
-      </svg>
-      <span>Conversar con Azu</span>
-    </a>
+    <!-- @include src/partials/whatsapp-fab.html -->
 
-    <!-- Section 01: Header & Minimal Nav -->
-    <header class="sticky top-0 z-40 border-b border-sage/30 bg-sage/15 backdrop-blur-md">
-      <div class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <a href="#hero" class="flex items-center gap-3">
-          <img src="/img/logo.png" alt="Logo El Corazón como Portal" class="h-10 w-10 object-contain" />
-          <span class="font-display text-xl font-bold tracking-wider uppercase text-forest">El Corazón como Portal</span>
-        </a>
-        <nav aria-label="Navegación principal">
-          <ul class="hidden md:flex md:items-center md:gap-8 text-sm font-medium text-forest">
-            <li><a href="#servicios" class="transition hover:text-emerald">Servicios</a></li>
-            <li><a href="#otros-espacios" class="transition hover:text-emerald">Otros Espacios</a></li>
-            <li><a href="#acerca" class="transition hover:text-emerald">Acerca de Azu</a></li>
-            <li><a href="#filosofia" class="transition hover:text-emerald">Filosofía</a></li>
-            <li><a href="#contacto" class="transition hover:text-emerald">Contacto</a></li>
-          </ul>
-        </nav>
-      </div>
-    </header>
+    <!-- @include src/partials/header.html -->
 
     <main>
       <!-- Section 02: Hero -->
@@ -526,52 +510,7 @@
       </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="mt-16 border-t border-sage/20 py-12 text-center text-xs text-forest/60">
-      <div class="mx-auto max-w-6xl px-6">
-        <div class="flex items-center justify-center gap-6 mb-4">
-          <a
-            href="https://www.facebook.com/elcorazoncomoportal/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition hover:text-emerald font-medium"
-            aria-label="Facebook Fanpage oficial de El Corazón como Portal"
-          >
-            Facebook
-          </a>
-          <span>·</span>
-          <a
-            href="https://www.instagram.com/elcorazoncomoportal"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition hover:text-emerald font-medium"
-            aria-label="Instagram"
-          >
-            Instagram
-          </a>
-          <span>·</span>
-          <a
-            href="https://www.youtube.com/@Elcoraz%C3%B3ncomoportal"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition hover:text-emerald font-medium"
-            aria-label="YouTube"
-          >
-            YouTube
-          </a>
-          <span>·</span>
-          <a
-            href="https://x.com/Elcorazoncp"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="transition hover:text-emerald font-medium"
-            aria-label="X Twitter"
-          >
-            X (Twitter)
-          </a>
-        </div>
-        <p>© 2026 El Corazón como Portal · Todos los derechos reservados · Valledupar, Colombia</p>
-      </div>
-    </footer>
+    <!-- @include src/partials/footer.html -->
+    <script type="module" src="/src/scripts/nav-menu.js"></script>
   </body>
 </html>
