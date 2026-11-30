@@ -3,7 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-const indexPath = path.resolve('index.html');
+// Why: built HTML is the deployable artifact and the seam where partials are expanded;
+// design tokens intentionally remain asserted against the source stylesheet.
+const indexPath = path.resolve('dist/index.html');
 const indexHtml = fs.readFileSync(indexPath, 'utf-8');
 
 const cssPath = path.resolve('src/style.css');
