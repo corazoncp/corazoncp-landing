@@ -42,3 +42,78 @@ if (checkbox && inscripcion) {
     });
   }
 }
+
+const tablist = document.querySelector('[role="tablist"]');
+
+if (tablist) {
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+  // Why: Safari lacks hidden="until-found" / beforematch support and renders
+  // unknown hidden values as visible; fall back to standard hidden="" there.
+  const supportsBeforematch = 'onbeforematch' in document.createElement('div');
+  const inactiveHiddenValue = supportsBeforematch ? 'until-found' : '';
+
+  function activateTab(targetTab, { focus = false } = {}) {
+    for (const [index, tab] of tabs.entries()) {
+      const isSelected = tab === targetTab;
+      tab.setAttribute('aria-selected', String(isSelected));
+      tab.setAttribute('tabindex', isSelected ? '0' : '-1');
+
+      const panel = panels[index];
+      if (!panel) {
+        continue;
+      }
+      if (isSelected) {
+        panel.removeAttribute('hidden');
+      } else {
+        panel.setAttribute('hidden', inactiveHiddenValue);
+      }
+    }
+
+    if (focus) {
+      targetTab.focus();
+    }
+  }
+
+  if (!supportsBeforematch) {
+    for (const [index, tab] of tabs.entries()) {
+      const panel = panels[index];
+      if (panel && tab.getAttribute('aria-selected') !== 'true') {
+        panel.setAttribute('hidden', '');
+      }
+    }
+  }
+
+  for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener('click', () => {
+      activateTab(tab);
+    });
+
+    // Why: bind keydown directly on each tab so roving tabindex navigation works
+    // in both real DOM bubbling and unit test doubles without event bubbling.
+    tab.addEventListener('keydown', (event) => {
+      let nextIndex = null;
+      if (event.key === 'ArrowRight') {
+        nextIndex = (index + 1) % tabs.length;
+      } else if (event.key === 'ArrowLeft') {
+        nextIndex = (index - 1 + tabs.length) % tabs.length;
+      } else if (event.key === 'Home') {
+        nextIndex = 0;
+      } else if (event.key === 'End') {
+        nextIndex = tabs.length - 1;
+      }
+
+      if (nextIndex !== null) {
+        event.preventDefault();
+        activateTab(tabs[nextIndex], { focus: true });
+      }
+    });
+
+    const panel = panels[index];
+    if (panel) {
+      panel.addEventListener('beforematch', () => {
+        activateTab(tab);
+      });
+    }
+  }
+}

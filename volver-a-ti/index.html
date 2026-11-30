@@ -117,11 +117,14 @@
       <!-- Las cuatro modalidades de acompañamiento -->
       <section class="border-y border-sage/20 bg-white/40 py-16 md:py-24">
         <div class="mx-auto max-w-6xl px-6">
-          <div class="mx-auto max-w-3xl text-center mb-12">
+          <div class="mx-auto max-w-3xl text-center mb-10">
             <span class="inline-block text-xs font-bold uppercase tracking-widest text-gold mb-2">
               Enfoques de Exploración
             </span>
-            <h2 class="font-display text-3xl sm:text-4xl font-semibold text-forest mb-4">
+            <h2
+              id="modalidades-heading"
+              class="font-display text-3xl sm:text-4xl font-semibold text-forest mb-4"
+            >
               Las cuatro modalidades de acompañamiento
             </h2>
             <p class="text-forest/80 text-base sm:text-lg">
@@ -129,55 +132,91 @@
             </p>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-            <div class="rounded-2xl border border-sage/30 bg-white/80 p-6 shadow-sm">
-              <span class="text-xs font-bold uppercase tracking-widest text-gold">01</span>
-              <h3 class="font-serif text-xl font-bold text-forest mt-2 mb-2">
+          <div
+            role="tablist"
+            aria-labelledby="modalidades-heading"
+            class="flex flex-nowrap overflow-x-auto gap-3 pb-2 mb-8"
+          >
+            <button
+              type="button"
+              role="tab"
+              id="tab-modalidad-1"
+              aria-controls="panel-modalidad-1"
+              aria-selected="true"
+              tabindex="0"
+              class="group shrink-0 whitespace-nowrap rounded-2xl border border-sage/30 bg-white/80 px-5 py-3.5 text-left text-forest transition-all cursor-pointer hover:border-emerald/50 aria-selected:bg-emerald aria-selected:text-ivory aria-selected:border-emerald aria-selected:shadow-md"
+            >
+              <span class="block text-xs font-bold uppercase tracking-widest text-gold group-aria-selected:text-ivory/80">
+                01
+              </span>
+              <span class="block font-serif text-base sm:text-lg font-bold mt-0.5">
                 Equilibrio físico y vitalidad
-              </h3>
-              <p class="text-sm text-forest/80 leading-relaxed">
-                Habitar el cuerpo, cultivar energía y fortalecer tu vitalidad.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-sage/30 bg-white/80 p-6 shadow-sm">
-              <span class="text-xs font-bold uppercase tracking-widest text-gold">02</span>
-              <h3 class="font-serif text-xl font-bold text-forest mt-2 mb-2">
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              id="tab-modalidad-2"
+              aria-controls="panel-modalidad-2"
+              aria-selected="false"
+              tabindex="-1"
+              class="group shrink-0 whitespace-nowrap rounded-2xl border border-sage/30 bg-white/80 px-5 py-3.5 text-left text-forest transition-all cursor-pointer hover:border-emerald/50 aria-selected:bg-emerald aria-selected:text-ivory aria-selected:border-emerald aria-selected:shadow-md"
+            >
+              <span class="block text-xs font-bold uppercase tracking-widest text-gold group-aria-selected:text-ivory/80">
+                02
+              </span>
+              <span class="block font-serif text-base sm:text-lg font-bold mt-0.5">
                 Bienestar emocional y mental
-              </h3>
-              <p class="text-sm text-forest/80 leading-relaxed">
-                Comprender tus patrones, cultivar calma y desarrollar una mente más equilibrada.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-sage/30 bg-white/80 p-6 shadow-sm">
-              <span class="text-xs font-bold uppercase tracking-widest text-gold">03</span>
-              <h3 class="font-serif text-xl font-bold text-forest mt-2 mb-2">
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              id="tab-modalidad-3"
+              aria-controls="panel-modalidad-3"
+              aria-selected="false"
+              tabindex="-1"
+              class="group shrink-0 whitespace-nowrap rounded-2xl border border-sage/30 bg-white/80 px-5 py-3.5 text-left text-forest transition-all cursor-pointer hover:border-emerald/50 aria-selected:bg-emerald aria-selected:text-ivory aria-selected:border-emerald aria-selected:shadow-md"
+            >
+              <span class="block text-xs font-bold uppercase tracking-widest text-gold group-aria-selected:text-ivory/80">
+                03
+              </span>
+              <span class="block font-serif text-base sm:text-lg font-bold mt-0.5">
                 Conexión espiritual y propósito
-              </h3>
-              <p class="text-sm text-forest/80 leading-relaxed">
-                Profundizar en tu práctica, tu identidad espiritual y tu conexión interior.
-              </p>
-            </div>
-            <div class="rounded-2xl border border-sage/30 bg-white/80 p-6 shadow-sm">
-              <span class="text-xs font-bold uppercase tracking-widest text-gold">04</span>
-              <h3 class="font-serif text-xl font-bold text-forest mt-2 mb-2">
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              id="tab-modalidad-4"
+              aria-controls="panel-modalidad-4"
+              aria-selected="false"
+              tabindex="-1"
+              class="group shrink-0 whitespace-nowrap rounded-2xl border border-sage/30 bg-white/80 px-5 py-3.5 text-left text-forest transition-all cursor-pointer hover:border-emerald/50 aria-selected:bg-emerald aria-selected:text-ivory aria-selected:border-emerald aria-selected:shadow-md"
+            >
+              <span class="block text-xs font-bold uppercase tracking-widest text-gold group-aria-selected:text-ivory/80">
+                04
+              </span>
+              <span class="block font-serif text-base sm:text-lg font-bold mt-0.5">
                 Acompañamiento integral
-              </h3>
-              <p class="text-sm text-forest/80 leading-relaxed">
-                Explorar una temática desde diferentes dimensiones de tu ser.
-              </p>
-            </div>
+              </span>
+            </button>
           </div>
 
-          <h3 class="font-display text-2xl sm:text-3xl font-semibold text-forest text-center mb-10">
-            ¿Desde dónde deseas iniciar tu proceso?
-          </h3>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <article class="rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm">
+          <div>
+            <article
+              role="tabpanel"
+              id="panel-modalidad-1"
+              aria-labelledby="tab-modalidad-1"
+              class="rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm"
+            >
               <span class="text-xs font-bold uppercase tracking-widest text-gold">01. Cuerpo, equilibrio y vitalidad</span>
-              <h4 class="font-serif text-2xl font-bold text-forest mt-2 mb-3">
+              <h3 class="font-serif text-2xl font-bold text-forest mt-2 mb-3">
                 Cultivar una relación más consciente con tu cuerpo.
-              </h4>
+              </h3>
               <p class="text-sm text-forest/85 leading-relaxed mb-3">
                 Un espacio para trabajar desde la práctica yóguica aspectos relacionados con tu vitalidad, movilidad, apoyar algún órgano o sistema específico, respiración, energía y bienestar físico.
               </p>
@@ -195,11 +234,17 @@
               </ul>
             </article>
 
-            <article class="rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm">
+            <article
+              role="tabpanel"
+              id="panel-modalidad-2"
+              aria-labelledby="tab-modalidad-2"
+              hidden="until-found"
+              class="rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm"
+            >
               <span class="text-xs font-bold uppercase tracking-widest text-gold">02. Emociones, mente y reconexión interior</span>
-              <h4 class="font-serif text-2xl font-bold text-forest mt-2 mb-3">
+              <h3 class="font-serif text-2xl font-bold text-forest mt-2 mb-3">
                 Crear espacio dentro de ti para observar, comprender y responder de una manera diferente.
-              </h4>
+              </h3>
               <p class="text-sm text-forest/85 leading-relaxed mb-3">
                 Un acompañamiento para quienes desean cultivar mayor calma, gestionar mejor sus emociones, observar sus patrones mentales y desarrollar una relación más amable y consciente consigo mismos.
               </p>
@@ -217,11 +262,17 @@
               </ul>
             </article>
 
-            <article class="rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm">
+            <article
+              role="tabpanel"
+              id="panel-modalidad-3"
+              aria-labelledby="tab-modalidad-3"
+              hidden="until-found"
+              class="rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm"
+            >
               <span class="text-xs font-bold uppercase tracking-widest text-gold">03. Espiritualidad, filosofía y propósito</span>
-              <h4 class="font-serif text-2xl font-bold text-forest mt-2 mb-3">
+              <h3 class="font-serif text-2xl font-bold text-forest mt-2 mb-3">
                 Profundizar en el camino del yoga más allá de la práctica física.
-              </h4>
+              </h3>
               <p class="text-sm text-forest/85 leading-relaxed mb-3">
                 Para quienes sienten el llamado a comprender el yoga desde una dimensión más profunda, integrar sus enseñanzas en la vida cotidiana y cultivar una conexión más consciente con su esencia.
               </p>
@@ -240,11 +291,17 @@
               </ul>
             </article>
 
-            <article class="rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm">
+            <article
+              role="tabpanel"
+              id="panel-modalidad-4"
+              aria-labelledby="tab-modalidad-4"
+              hidden="until-found"
+              class="rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm"
+            >
               <span class="text-xs font-bold uppercase tracking-widest text-gold">04. Acompañamiento integral</span>
-              <h4 class="font-serif text-2xl font-bold text-forest mt-2 mb-3">
+              <h3 class="font-serif text-2xl font-bold text-forest mt-2 mb-3">
                 Porque a veces aquello que deseamos trabajar no pertenece a una sola dimensión de nuestra vida.
-              </h4>
+              </h3>
               <div class="space-y-3 text-sm text-forest/85 leading-relaxed">
                 <p>
                   Quizás quieras mejorar tu relación con tu cuerpo, pero también reconocer cómo tus emociones, hábitos, pensamientos o forma de vivir se relacionan con aquello que estás experimentando.
