@@ -73,6 +73,11 @@ if (tablist) {
     if (focus) {
       targetTab.focus();
     }
+
+    // Why: when the tablist overflows on smaller screens with the scrollbar
+    // visually hidden, centering the newly active tab keeps peeking or
+    // beforematch-revealed tabs in full view.
+    targetTab.scrollIntoView?.({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }
 
   if (!supportsBeforematch) {
