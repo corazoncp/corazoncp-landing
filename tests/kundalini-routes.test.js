@@ -215,13 +215,6 @@ function createTabDouble(id, panelId, selected) {
     get id() {
       return attributes.get('id') ?? '';
     },
-    get tabIndex() {
-      const val = attributes.get('tabindex');
-      return val !== undefined ? Number(val) : 0;
-    },
-    set tabIndex(val) {
-      attributes.set('tabindex', String(val));
-    },
     getAttribute(name) {
       return attributes.get(name) ?? null;
     },
@@ -259,22 +252,6 @@ function createPanelDouble(id, tabId, initialHidden) {
     dispatch: emitter.dispatch,
     get id() {
       return attributes.get('id') ?? '';
-    },
-    get hidden() {
-      if (!attributes.has('hidden')) {
-        return false;
-      }
-      const val = attributes.get('hidden');
-      return val === 'until-found' ? 'until-found' : true;
-    },
-    set hidden(val) {
-      if (val === false || val === null || val === undefined) {
-        attributes.delete('hidden');
-      } else if (val === 'until-found') {
-        attributes.set('hidden', 'until-found');
-      } else {
-        attributes.set('hidden', '');
-      }
     },
     getAttribute(name) {
       return attributes.get(name) ?? null;
@@ -368,8 +345,8 @@ function createVolverDomDouble({
   const windowEmitter = createEmitter();
 
   const documentDouble = {
-    body: { ...beforematchProps },
-    documentElement: { ...beforematchProps },
+    body: {},
+    documentElement: {},
     // Why: Vite's modulepreload polyfill checks link.relList.supports('modulepreload')
     // at top level when executing built bundles; returning true avoids MutationObserver.
     createElement() {
@@ -986,6 +963,13 @@ test('Issue #14 built /volver-a-ti/ cuatro modalidades 4-tab explorer HTML contr
           `Tab ${index + 1} aria-controls must match panel ${index + 1} id`,
         );
 
+        const tabClasses = new Set((attrValue(tab, 'class') ?? '').split(/\s+/));
+        assert.ok(tabClasses.has('shrink-0'), `Tab ${index + 1} must include shrink-0`);
+        assert.ok(
+          tabClasses.has('whitespace-nowrap'),
+          `Tab ${index + 1} must include whitespace-nowrap`,
+        );
+
         if (index === 0) {
           assert.equal(attrValue(tab, 'aria-selected'), 'true');
           assert.notEqual(attrValue(tab, 'tabindex'), '-1');
@@ -1016,6 +1000,41 @@ test('Issue #14 built /volver-a-ti/ cuatro modalidades 4-tab explorer HTML contr
     },
   );
 
+  await t.test(
+    'every [role="tabpanel"] omits card surface classes (border, p-6, sm:p-8, bg-white/80, shadow-sm) so hidden="until-found" does not paint an empty card',
+    () => {
+      const html = readBuiltRoute('volver-a-ti/index.html');
+      const tabpanels = [...html.matchAll(/<[a-z][a-z0-9]*\b[^>]*>/gi)]
+        .map((match) => match[0])
+        .filter((tag) => attrValue(tag, 'role') === 'tabpanel');
+      assert.equal(tabpanels.length, 4, 'Expected exactly 4 role="tabpanel" elements');
+
+      const forbiddenClasses = ['border', 'p-6', 'sm:p-8', 'bg-white/80', 'shadow-sm'];
+      for (const [index, panel] of tabpanels.entries()) {
+        const panelClasses = new Set((attrValue(panel, 'class') ?? '').split(/\s+/));
+        for (const cls of forbiddenClasses) {
+          assert.equal(
+            panelClasses.has(cls),
+            false,
+            `Panel ${index + 1} must not carry "${cls}" directly on [role="tabpanel"]`,
+          );
+        }
+      }
+    },
+  );
+
+  await t.test('every [role="tabpanel"] has tabindex="0" for keyboard Tab entry', () => {
+    const html = readBuiltRoute('volver-a-ti/index.html');
+    const tabpanels = [...html.matchAll(/<[a-z][a-z0-9]*\b[^>]*>/gi)]
+      .map((match) => match[0])
+      .filter((tag) => attrValue(tag, 'role') === 'tabpanel');
+    assert.equal(tabpanels.length, 4, 'Expected exactly 4 role="tabpanel" elements');
+
+    for (const [index, panel] of tabpanels.entries()) {
+      assert.equal(attrValue(panel, 'tabindex'), '0', `Panel ${index + 1} must have tabindex="0"`);
+    }
+  });
+
   await t.test('preserves all 4 modalities copy in built /volver-a-ti/index.html', () => {
     const html = readBuiltRoute('volver-a-ti/index.html');
     for (const phrase of [
@@ -1045,8 +1064,10 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
           assert.equal(tabs[0].getAttribute('aria-selected'), 'false');
           assert.equal(tabs[0].getAttribute('tabindex'), '-1');
 
-          assert.equal(panels[1].hasAttribute('hidden'), false);
-          assert.equal(panels[0].getAttribute('hidden'), 'until-found');
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            ['until-found', null, 'until-found', 'until-found'],
+          );
 
           assert.equal(zelleLink.getAttribute('aria-disabled'), 'true');
           assert.equal(status.textContent, '');
@@ -1056,38 +1077,180 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
   );
 
   await t.test(
-    'keyboard navigation (ArrowRight, ArrowLeft, Home, End) moves focus, activates tabs, and wraps at ends',
+    'ArrowRight advances focus, activates next tab, calls preventDefault(), and wraps from tab 4 to tab 1',
     async () => {
       await withVolverDomDouble(
         { includeTabs: true, supportsBeforematch: true },
         async ({ tabs, panels }) => {
-          await import(`${volverScriptUrl}?case=tabs-keyboard`);
+          await import(`${volverScriptUrl}?case=tabs-keyboard-arrow-right`);
 
-          tabs[0].dispatch('keydown', { key: 'ArrowRight', preventDefault() {} });
+          let preventDefaultCalls = 0;
+          tabs[0].dispatch('keydown', {
+            key: 'ArrowRight',
+            preventDefault() {
+              preventDefaultCalls += 1;
+            },
+          });
+          assert.equal(preventDefaultCalls, 1);
           assert.equal(tabs[1].focusCalls, 1);
-          assert.equal(tabs[1].getAttribute('aria-selected'), 'true');
-          assert.equal(panels[1].hasAttribute('hidden'), false);
-          assert.equal(panels[0].getAttribute('hidden'), 'until-found');
+          assert.deepEqual(
+            tabs.map((tab) => tab.getAttribute('aria-selected')),
+            ['false', 'true', 'false', 'false'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            ['until-found', null, 'until-found', 'until-found'],
+          );
 
-          tabs[1].dispatch('keydown', { key: 'End', preventDefault() {} });
-          assert.equal(tabs[3].focusCalls, 1);
-          assert.equal(tabs[3].getAttribute('aria-selected'), 'true');
-          assert.equal(panels[3].hasAttribute('hidden'), false);
-
-          tabs[3].dispatch('keydown', { key: 'ArrowRight', preventDefault() {} });
+          tabs[3].dispatch('click', {});
+          preventDefaultCalls = 0;
+          tabs[3].dispatch('keydown', {
+            key: 'ArrowRight',
+            preventDefault() {
+              preventDefaultCalls += 1;
+            },
+          });
+          assert.equal(preventDefaultCalls, 1);
           assert.equal(tabs[0].focusCalls, 1);
-          assert.equal(tabs[0].getAttribute('aria-selected'), 'true');
-          assert.equal(panels[0].hasAttribute('hidden'), false);
+          assert.deepEqual(
+            tabs.map((tab) => tab.getAttribute('aria-selected')),
+            ['true', 'false', 'false', 'false'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            [null, 'until-found', 'until-found', 'until-found'],
+          );
+        },
+      );
+    },
+  );
 
-          tabs[0].dispatch('keydown', { key: 'ArrowLeft', preventDefault() {} });
-          assert.equal(tabs[3].focusCalls, 2);
-          assert.equal(tabs[3].getAttribute('aria-selected'), 'true');
-          assert.equal(panels[3].hasAttribute('hidden'), false);
+  await t.test(
+    'ArrowLeft moves focus, activates previous tab, calls preventDefault(), and wraps from tab 1 to tab 4',
+    async () => {
+      await withVolverDomDouble(
+        { includeTabs: true, supportsBeforematch: true },
+        async ({ tabs, panels }) => {
+          await import(`${volverScriptUrl}?case=tabs-keyboard-arrow-left`);
 
-          tabs[3].dispatch('keydown', { key: 'Home', preventDefault() {} });
-          assert.equal(tabs[0].focusCalls, 2);
-          assert.equal(tabs[0].getAttribute('aria-selected'), 'true');
-          assert.equal(panels[0].hasAttribute('hidden'), false);
+          let preventDefaultCalls = 0;
+          tabs[0].dispatch('keydown', {
+            key: 'ArrowLeft',
+            preventDefault() {
+              preventDefaultCalls += 1;
+            },
+          });
+          assert.equal(preventDefaultCalls, 1);
+          assert.equal(tabs[3].focusCalls, 1);
+          assert.deepEqual(
+            tabs.map((tab) => tab.getAttribute('aria-selected')),
+            ['false', 'false', 'false', 'true'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            ['until-found', 'until-found', 'until-found', null],
+          );
+
+          preventDefaultCalls = 0;
+          tabs[3].dispatch('keydown', {
+            key: 'ArrowLeft',
+            preventDefault() {
+              preventDefaultCalls += 1;
+            },
+          });
+          assert.equal(preventDefaultCalls, 1);
+          assert.equal(tabs[2].focusCalls, 1);
+          assert.deepEqual(
+            tabs.map((tab) => tab.getAttribute('aria-selected')),
+            ['false', 'false', 'true', 'false'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            ['until-found', 'until-found', null, 'until-found'],
+          );
+        },
+      );
+    },
+  );
+
+  await t.test(
+    'Home and End move focus, activate first and last tabs, and call preventDefault()',
+    async () => {
+      await withVolverDomDouble(
+        { includeTabs: true, supportsBeforematch: true },
+        async ({ tabs, panels }) => {
+          await import(`${volverScriptUrl}?case=tabs-keyboard-home-end`);
+
+          let preventDefaultCalls = 0;
+          tabs[0].dispatch('keydown', {
+            key: 'End',
+            preventDefault() {
+              preventDefaultCalls += 1;
+            },
+          });
+          assert.equal(preventDefaultCalls, 1);
+          assert.equal(tabs[3].focusCalls, 1);
+          assert.deepEqual(
+            tabs.map((tab) => tab.getAttribute('aria-selected')),
+            ['false', 'false', 'false', 'true'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            ['until-found', 'until-found', 'until-found', null],
+          );
+
+          preventDefaultCalls = 0;
+          tabs[3].dispatch('keydown', {
+            key: 'Home',
+            preventDefault() {
+              preventDefaultCalls += 1;
+            },
+          });
+          assert.equal(preventDefaultCalls, 1);
+          assert.equal(tabs[0].focusCalls, 1);
+          assert.deepEqual(
+            tabs.map((tab) => tab.getAttribute('aria-selected')),
+            ['true', 'false', 'false', 'false'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            [null, 'until-found', 'until-found', 'until-found'],
+          );
+        },
+      );
+    },
+  );
+
+  await t.test(
+    'ignored keys (ArrowUp, Tab) do not call preventDefault(), do not focus, and leave aria-selected and panel hidden state unchanged',
+    async () => {
+      await withVolverDomDouble(
+        { includeTabs: true, supportsBeforematch: true },
+        async ({ tabs, panels }) => {
+          await import(`${volverScriptUrl}?case=tabs-keyboard-ignored`);
+
+          for (const key of ['ArrowUp', 'Tab']) {
+            let preventDefaultCalls = 0;
+            tabs[0].dispatch('keydown', {
+              key,
+              preventDefault() {
+                preventDefaultCalls += 1;
+              },
+            });
+            assert.equal(preventDefaultCalls, 0);
+            assert.deepEqual(
+              tabs.map((tab) => tab.focusCalls),
+              [0, 0, 0, 0],
+            );
+            assert.deepEqual(
+              tabs.map((tab) => tab.getAttribute('aria-selected')),
+              ['true', 'false', 'false', 'false'],
+            );
+            assert.deepEqual(
+              panels.map((p) => p.getAttribute('hidden')),
+              [null, 'until-found', 'until-found', 'until-found'],
+            );
+          }
         },
       );
     },
@@ -1108,8 +1271,10 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
           assert.equal(tabs[0].getAttribute('aria-selected'), 'false');
           assert.equal(tabs[0].getAttribute('tabindex'), '-1');
 
-          assert.equal(panels[2].hasAttribute('hidden'), false);
-          assert.equal(panels[0].getAttribute('hidden'), 'until-found');
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            ['until-found', 'until-found', null, 'until-found'],
+          );
         },
       );
     },
@@ -1123,13 +1288,16 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
         async ({ tabs, panels }) => {
           await import(`${volverScriptUrl}?case=tabs-no-beforematch`);
 
-          for (const inactivePanel of panels.slice(1)) {
-            assert.equal(inactivePanel.getAttribute('hidden'), '');
-          }
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            [null, '', '', ''],
+          );
 
           tabs[1].dispatch('click', {});
-          assert.equal(panels[1].hasAttribute('hidden'), false);
-          assert.equal(panels[0].getAttribute('hidden'), '');
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('hidden')),
+            ['', null, '', ''],
+          );
         },
       );
     },
