@@ -1417,11 +1417,11 @@ test('Dynamic #inscripcion plan selection in volver-a-ti.js and built HTML', asy
   );
 
   await t.test(
-    'restores stored Programa 2 on init/pageshow and resets to default when #change-plan-link is clicked',
+    'restores stored Programa 2 on init, resets via #change-plan-link, and restores on pageshow',
     async () => {
       await withVolverDomDouble(
         { initialStoredPlan: 'programa-2' },
-        async ({ ctaLabel, zelleLink, changePlanLink, sessionStorageDouble }) => {
+        async ({ windowDouble, ctaLabel, zelleLink, changePlanLink, sessionStorageDouble }) => {
           await import(`${volverScriptUrl}?case=plan-restore-2`);
 
           assert.equal(ctaLabel.textContent, 'Reservar Programa 2 (6 meses)');
@@ -1439,6 +1439,16 @@ test('Dynamic #inscripcion plan selection in volver-a-ti.js and built HTML', asy
           assert.ok(
             (new URL(zelleLink.href).searchParams.get('text') ?? '').includes(
               'reservar mi acompañamiento',
+            ),
+          );
+
+          sessionStorageDouble.setItem('volver-selected-plan', 'programa-1');
+          windowDouble.dispatch('pageshow');
+          assert.equal(ctaLabel.textContent, 'Reservar Programa 1 (3 meses)');
+          assert.equal(changePlanLink.hasAttribute('hidden'), false);
+          assert.ok(
+            (new URL(zelleLink.href).searchParams.get('text') ?? '').includes(
+              'Programa 1 (3 meses · $333 USD)',
             ),
           );
         },
