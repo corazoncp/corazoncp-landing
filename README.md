@@ -33,7 +33,7 @@ A static-first, mobile-first Spanish website built to introduce Azu's holistic p
 - **Shared Partials (`src/partials/`):** `header.html`, `footer.html`, and `whatsapp-fab.html`, inlined at build time by `scripts/html-partials-plugin.ts`.
 - **Client ES Modules (`src/scripts/`):**
   - `nav-menu.js` — Mobile disclosure navigation behavior.
-  - `volver-a-ti.js` — Disclaimer-acknowledgment gating for enrollment payment links on `/volver-a-ti/`.
+  - `volver-a-ti.js` — Disclaimer-acknowledgment gating for enrollment payment links and the accessible 4-tab explorer (`Cuatro Modalidades`) on `/volver-a-ti/`.
 
 ---
 

@@ -48,8 +48,8 @@ const tablist = document.querySelector('[role="tablist"]');
 if (tablist) {
   const tabs = [...tablist.querySelectorAll('[role="tab"]')];
   const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
-  // Why: Safari lacks hidden="until-found" / beforematch support and renders
-  // unknown hidden values as visible; fall back to standard hidden="" there.
+  // Why: browsers without beforematch (e.g. Safari) cannot auto-reveal
+  // hidden="until-found" panels on find-in-page; fall back to plain hidden="" there.
   const supportsBeforematch = 'onbeforematch' in document.createElement('div');
   const inactiveHiddenValue = supportsBeforematch ? 'until-found' : '';
 

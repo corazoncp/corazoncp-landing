@@ -97,11 +97,15 @@ Each route's `og:description` carries a route-specific Spanish summary (`<= 160`
 
 Before authoring `/volver-a-ti/` and `/descargo/`, a one-time manual step extracts text and embedded images from `drive/02-contenido/servicios/Programa acompañamiento personalizado kundalini yoga.docx` into the gitignored `.internal/` staging folder using `pandoc`. External hotlinked URLs are dropped, approved images are transcoded to `.webp` (`<= 150 KB`) in `landing/public/img/` using `cwebp` or `ffmpeg` with explicit dimensions, and `landing/public/img/og-kundalini.jpg` (`1200x630`, `<= 300 KB`) is generated for WhatsApp previews. Only the top hero image loads eagerly with high priority; below-the-fold images are lazy-loaded.
 
-### 5. Payment Block & Disclaimer Gate (`landing/src/scripts/volver-a-ti.js`)
+### 5. Payment Block, Disclaimer Gate & 4-Tab Explorer (`landing/src/scripts/volver-a-ti.js`)
 
 Inside `#inscripcion` in `landing/volver-a-ti/index.html`, payment links (0, 1, or 2 Ko-fi tier links plus the WhatsApp-routed Zelle link) and an ungated general WhatsApp inquiry link are authored directly in HTML with intact `href` attributes—keeping pricing content out of `landing/vite.config.ts`. In the `0`-Ko-fi launch state, microcopy clarifies that Colombian and international visitors can coordinate enrollment and local payment via the WhatsApp inquiry link alongside US Zelle.
 
 `landing/src/scripts/volver-a-ti.js` synchronizes the disabled state on the gated payment links (Ko-fi tiers and Zelle WhatsApp only; never the general inquiry link) from the checkbox state on both initial load and browser Back-Forward Cache (BFCache) restores. Activating a gated link while the checkbox is unchecked blocks navigation, announces an inline status message associated with the checkbox for screen readers, and moves focus to the checkbox. The pre-filled Zelle WhatsApp message includes an explicit clause stating that the sender read and accepted `/descargo/`.
+
+In addition, `landing/src/scripts/volver-a-ti.js` powers the accessible 4-tab explorer (`Cuatro Modalidades`) on `/volver-a-ti/`:
+*   **DOM contract:** A single non-wrapping `role="tablist"` (`flex-nowrap overflow-x-auto`) with 4 `<button type="button" role="tab">` elements and 4 corresponding `<article role="tabpanel" tabindex="0">` elements. Each `role="tabpanel"` wraps its card styling (`rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm`) in an inner `<div>` so inactive panels with `hidden="until-found"` (`content-visibility: hidden`) collapse to zero height without painting empty bordered strips.
+*   **Keyboard & pointer behavior:** Roving `tabindex` (`"0"` on the active tab, `"-1"` on inactive tabs), `ArrowLeft`/`ArrowRight` (wrapping) and `Home`/`End` keyboard navigation with automatic activation, `beforematch` auto-activation when browser find-in-page matches inside an inactive panel, and `onbeforematch` feature detection falling back to plain `hidden=""` when unsupported.
 
 ### 6. End-to-End Route & Conversion Flow
 
@@ -284,12 +288,13 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
         *   Ungated WhatsApp inquiry `<a>` link (no `data-disclaimer-gate`) on `https://wa.me/573215428972` with `?text=Hola%20Azu,%20quiero%20hacer%20una%20consulta%20sobre%20el%20acompa%C3%B1amiento%20Volver%20a%20ti.` and microcopy noting local Colombia/international coordination in the `0`-Ko-fi state.
         *   Gated WhatsApp Zelle `<a>` link with `data-disclaimer-gate`, `target="_blank" rel="noopener noreferrer"`, on `https://wa.me/573215428972` with `?text=Hola%20Azu,%20he%20le%C3%ADdo%20y%20acepto%20las%20condiciones%20de%20participaci%C3%B3n%20y%20el%20descargo%20de%20responsabilidad%20de%20Volver%20a%20ti,%20y%20quiero%20coordinar%20el%20pago%20por%20Zelle.`.
 
-#### 12. `landing/src/scripts/volver-a-ti.js` (Create)
+#### 12. `landing/src/scripts/volver-a-ti.js` (Create / Update)
 *   **Type / Scope**: Client ES Module (external `'self'` script, no inline handlers)
 *   **Proposed Changes**:
     *   Query `#accept-disclaimer`, `#disclaimer-status`, and `#inscripcion a[data-disclaimer-gate]` (leaving general WhatsApp inquiry and `/descargo/` links untouched).
     *   Set or remove `aria-disabled="true"` based on `checkbox.checked` on initialization, on `checkbox` `change`, and on `window` `pageshow` (preventing BFCache desync), without mutating `href`.
     *   When a gated link is clicked while the checkbox is unchecked (`aria-disabled="true"`), call `preventDefault()`, set `#disclaimer-status` text to `"Por favor marca la casilla de aceptación antes de continuar."`, and call `.focus()` on `#accept-disclaimer`. Clear `#disclaimer-status` when the checkbox is checked.
+    *   Initialize the accessible 4-tab explorer (`Cuatro Modalidades`) when `[role="tablist"]` is present: click and roving-`tabindex` keyboard navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`), `beforematch` auto-activation for `hidden="until-found"` panels, and `onbeforematch` fallback to `hidden=""` when unsupported.
 
 #### 13. `landing/descargo/index.html` (Create)
 *   **Type / Scope**: Legal / Disclaimer Entrypoint (`/descargo/`)
