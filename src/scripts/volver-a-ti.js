@@ -41,6 +41,102 @@ if (checkbox && inscripcion) {
       }
     });
   }
+
+  const PLAN_STORAGE_KEY = 'volver-selected-plan';
+  const DEFAULT_BOOKING = {
+    label: 'Reservar mi acompañamiento',
+    text: 'Hola Azu, he leído y acepto las condiciones de participación y el descargo de responsabilidad de Volver a ti, y quiero reservar mi acompañamiento y coordinar el pago.',
+  };
+  const PLANS = {
+    'programa-1': {
+      label: 'Reservar Programa 1 (3 meses)',
+      text: 'Hola Azu, he leído y acepto las condiciones de participación y el descargo de responsabilidad de Volver a ti, y quiero reservar el Programa 1 (3 meses · $333 USD) y coordinar el pago.',
+    },
+    'programa-2': {
+      label: 'Reservar Programa 2 (6 meses)',
+      text: 'Hola Azu, he leído y acepto las condiciones de participación y el descargo de responsabilidad de Volver a ti, y quiero reservar el Programa 2 (6 meses · $639 USD) y coordinar el pago.',
+    },
+  };
+
+  const ctaLabel = document.getElementById('inscripcion-cta-label');
+  const changePlanLink = document.getElementById('change-plan-link');
+  const bookingLink = gatedLinks.find((link) =>
+    (link.getAttribute('href') ?? '').startsWith('https://wa.me/'),
+  );
+  const planLinks = [...document.querySelectorAll('a[data-plan-select]')];
+
+  function readStoredPlan() {
+    try {
+      const stored = window.sessionStorage?.getItem(PLAN_STORAGE_KEY);
+      return stored && Object.hasOwn(PLANS, stored) ? stored : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeStoredPlan(planKey) {
+    try {
+      if (planKey) {
+        window.sessionStorage?.setItem(PLAN_STORAGE_KEY, planKey);
+      } else {
+        window.sessionStorage?.removeItem(PLAN_STORAGE_KEY);
+      }
+    } catch {
+      // Why: ignore storage errors in restricted browsing modes or minimal test doubles.
+    }
+  }
+
+  let hasActivePlan = false;
+
+  function applyPlanSelection(planKey) {
+    const plan = planKey && Object.hasOwn(PLANS, planKey) ? PLANS[planKey] : null;
+    if (!plan && !hasActivePlan) {
+      return;
+    }
+    hasActivePlan = Boolean(plan);
+    const activeCopy = plan ?? DEFAULT_BOOKING;
+    if (ctaLabel) {
+      ctaLabel.textContent = activeCopy.label;
+    }
+    if (bookingLink) {
+      bookingLink.setAttribute(
+        'href',
+        `https://wa.me/573215428972?text=${encodeURIComponent(activeCopy.text)}`,
+      );
+    }
+    if (changePlanLink) {
+      if (plan) {
+        changePlanLink.removeAttribute('hidden');
+      } else {
+        changePlanLink.setAttribute('hidden', '');
+      }
+    }
+  }
+
+  function syncPlanFromStorage() {
+    applyPlanSelection(readStoredPlan());
+  }
+
+  // Why: restore any selected Programa when returning from /descargo/ via BFCache or reload.
+  syncPlanFromStorage();
+  window.addEventListener('pageshow', syncPlanFromStorage);
+
+  for (const planLink of planLinks) {
+    planLink.addEventListener('click', () => {
+      const planKey = planLink.getAttribute('data-plan-select');
+      if (planKey && Object.hasOwn(PLANS, planKey)) {
+        writeStoredPlan(planKey);
+        applyPlanSelection(planKey);
+      }
+    });
+  }
+
+  if (changePlanLink) {
+    changePlanLink.addEventListener('click', () => {
+      writeStoredPlan(null);
+      applyPlanSelection(null);
+    });
+  }
 }
 
 const tablist = document.querySelector('[role="tablist"]');

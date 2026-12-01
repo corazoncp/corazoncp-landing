@@ -275,6 +275,7 @@ function createVolverDomDouble({
   initialChecked = false,
   includeTabs = false,
   supportsBeforematch = true,
+  initialStoredPlan = null,
 } = {}) {
   const checkboxEmitter = createEmitter();
   let focusCalls = 0;
@@ -298,6 +299,23 @@ function createVolverDomDouble({
   const kofiLink = createLinkDouble('https://ko-fi.com/example', true);
   const inquiryLink = createLinkDouble('https://wa.me/573215428972?text=Consulta', false);
   const descargoLink = createLinkDouble('/descargo/', false);
+  const ctaLabel = { textContent: 'Reservar mi acompañamiento' };
+  const changePlanLink = createLinkDouble('#paquetes', false);
+  changePlanLink.setAttribute('hidden', '');
+  const planLinks = ['programa-1', 'programa-2'].map((key) => {
+    const link = createLinkDouble('#inscripcion', false);
+    link.setAttribute('data-plan-select', key);
+    return link;
+  });
+  const storageMap = new Map();
+  if (initialStoredPlan) {
+    storageMap.set('volver-selected-plan', initialStoredPlan);
+  }
+  const sessionStorageDouble = {
+    getItem: (key) => storageMap.get(key) ?? null,
+    setItem: (key, value) => storageMap.set(key, String(value)),
+    removeItem: (key) => storageMap.delete(key),
+  };
 
   const gatedLinks = [zelleLink, kofiLink];
 
@@ -362,6 +380,12 @@ function createVolverDomDouble({
       if (id === 'inscripcion') {
         return inscripcion;
       }
+      if (id === 'inscripcion-cta-label') {
+        return ctaLabel;
+      }
+      if (id === 'change-plan-link') {
+        return changePlanLink;
+      }
       if (includeTabs) {
         return [...tabs, ...panels].find((el) => el.id === id) ?? null;
       }
@@ -374,6 +398,9 @@ function createVolverDomDouble({
       return null;
     },
     querySelectorAll(selector) {
+      if (selector === 'a[data-plan-select]') {
+        return planLinks;
+      }
       if (includeTabs) {
         if (selector === '[role="tablist"]') {
           return [tablist];
@@ -393,6 +420,7 @@ function createVolverDomDouble({
 
   const windowDouble = {
     location: { pathname: '/volver-a-ti/' },
+    sessionStorage: sessionStorageDouble,
     addEventListener: windowEmitter.addEventListener,
     dispatch: windowEmitter.dispatch,
   };
@@ -406,6 +434,10 @@ function createVolverDomDouble({
     kofiLink,
     inquiryLink,
     descargoLink,
+    ctaLabel,
+    changePlanLink,
+    planLinks,
+    sessionStorageDouble,
     tablist,
     tabs,
     panels,
@@ -1333,6 +1365,81 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
           assert.deepEqual(
             panels.map((p) => p.getAttribute('hidden')),
             ['', null, '', ''],
+          );
+        },
+      );
+    },
+  );
+});
+
+test('Dynamic #inscripcion plan selection in volver-a-ti.js and built HTML', async (t) => {
+  await t.test(
+    'built /volver-a-ti/ wires data-plan-select on both pricing CTAs, #inscripcion-cta-label, and hidden #change-plan-link',
+    () => {
+      const html = readBuiltRoute('volver-a-ti/index.html');
+      const planAnchors = anchorTags(html).filter(
+        (tag) => attrValue(tag, 'data-plan-select') !== null,
+      );
+      assert.deepEqual(
+        planAnchors.map((tag) => attrValue(tag, 'data-plan-select')),
+        ['programa-1', 'programa-2'],
+      );
+      assert.match(html, /id=(?:"inscripcion-cta-label"|inscripcion-cta-label)/);
+      const changePlan = anchorTags(html).find(
+        (tag) => attrValue(tag, 'id') === 'change-plan-link',
+      );
+      assert.ok(changePlan, 'Expected #change-plan-link anchor');
+      assert.match(changePlan, /\bhidden\b/i);
+    },
+  );
+
+  await t.test(
+    'clicking Programa 1 updates CTA label, WhatsApp ?text=, reveals #change-plan-link, and persists to sessionStorage',
+    async () => {
+      await withVolverDomDouble(
+        {},
+        async ({ planLinks, ctaLabel, zelleLink, changePlanLink, sessionStorageDouble }) => {
+          await import(`${volverScriptUrl}?case=plan-select-1`);
+          assert.equal(ctaLabel.textContent, 'Reservar mi acompañamiento');
+          assert.equal(changePlanLink.hasAttribute('hidden'), true);
+
+          planLinks[0].dispatch('click', {});
+
+          assert.equal(ctaLabel.textContent, 'Reservar Programa 1 (3 meses)');
+          assert.equal(changePlanLink.hasAttribute('hidden'), false);
+          assert.equal(sessionStorageDouble.getItem('volver-selected-plan'), 'programa-1');
+          const decoded = new URL(zelleLink.href).searchParams.get('text') ?? '';
+          assert.ok(decoded.includes('Programa 1 (3 meses · $333 USD)'));
+          assert.ok(decoded.toLowerCase().includes(EXPECTED_ZELLE_ACCEPT_TEXT));
+        },
+      );
+    },
+  );
+
+  await t.test(
+    'restores stored Programa 2 on init/pageshow and resets to default when #change-plan-link is clicked',
+    async () => {
+      await withVolverDomDouble(
+        { initialStoredPlan: 'programa-2' },
+        async ({ ctaLabel, zelleLink, changePlanLink, sessionStorageDouble }) => {
+          await import(`${volverScriptUrl}?case=plan-restore-2`);
+
+          assert.equal(ctaLabel.textContent, 'Reservar Programa 2 (6 meses)');
+          assert.equal(changePlanLink.hasAttribute('hidden'), false);
+          assert.ok(
+            (new URL(zelleLink.href).searchParams.get('text') ?? '').includes(
+              'Programa 2 (6 meses · $639 USD)',
+            ),
+          );
+
+          changePlanLink.dispatch('click', {});
+          assert.equal(sessionStorageDouble.getItem('volver-selected-plan'), null);
+          assert.equal(ctaLabel.textContent, 'Reservar mi acompañamiento');
+          assert.equal(changePlanLink.hasAttribute('hidden'), true);
+          assert.ok(
+            (new URL(zelleLink.href).searchParams.get('text') ?? '').includes(
+              'reservar mi acompañamiento',
+            ),
           );
         },
       );
