@@ -63,6 +63,8 @@ if (tablist) {
       if (!panel) {
         continue;
       }
+      // Why: hidden="until-found" leaves panels in Tab order unless inactive panels have tabindex="-1".
+      panel.setAttribute('tabindex', isSelected ? '0' : '-1');
       if (isSelected) {
         panel.removeAttribute('hidden');
       } else {

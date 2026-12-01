@@ -1023,17 +1023,25 @@ test('Issue #14 built /volver-a-ti/ cuatro modalidades 4-tab explorer HTML contr
     },
   );
 
-  await t.test('every [role="tabpanel"] has tabindex="0" for keyboard Tab entry', () => {
-    const html = readBuiltRoute('volver-a-ti/index.html');
-    const tabpanels = [...html.matchAll(/<[a-z][a-z0-9]*\b[^>]*>/gi)]
-      .map((match) => match[0])
-      .filter((tag) => attrValue(tag, 'role') === 'tabpanel');
-    assert.equal(tabpanels.length, 4, 'Expected exactly 4 role="tabpanel" elements');
+  await t.test(
+    'active [role="tabpanel"] has tabindex="0" and inactive panels have tabindex="-1"',
+    () => {
+      const html = readBuiltRoute('volver-a-ti/index.html');
+      const tabpanels = [...html.matchAll(/<[a-z][a-z0-9]*\b[^>]*>/gi)]
+        .map((match) => match[0])
+        .filter((tag) => attrValue(tag, 'role') === 'tabpanel');
+      assert.equal(tabpanels.length, 4, 'Expected exactly 4 role="tabpanel" elements');
 
-    for (const [index, panel] of tabpanels.entries()) {
-      assert.equal(attrValue(panel, 'tabindex'), '0', `Panel ${index + 1} must have tabindex="0"`);
-    }
-  });
+      for (const [index, panel] of tabpanels.entries()) {
+        const expectedTabindex = index === 0 ? '0' : '-1';
+        assert.equal(
+          attrValue(panel, 'tabindex'),
+          expectedTabindex,
+          `Panel ${index + 1} must have tabindex="${expectedTabindex}"`,
+        );
+      }
+    },
+  );
 
   await t.test('preserves all 4 modalities copy in built /volver-a-ti/index.html', () => {
     const html = readBuiltRoute('volver-a-ti/index.html');
@@ -1068,6 +1076,10 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
             panels.map((p) => p.getAttribute('hidden')),
             ['until-found', null, 'until-found', 'until-found'],
           );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('tabindex')),
+            ['-1', '0', '-1', '-1'],
+          );
 
           assert.equal(zelleLink.getAttribute('aria-disabled'), 'true');
           assert.equal(status.textContent, '');
@@ -1101,6 +1113,10 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
             panels.map((p) => p.getAttribute('hidden')),
             ['until-found', null, 'until-found', 'until-found'],
           );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('tabindex')),
+            ['-1', '0', '-1', '-1'],
+          );
 
           tabs[3].dispatch('click', {});
           preventDefaultCalls = 0;
@@ -1119,6 +1135,10 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
           assert.deepEqual(
             panels.map((p) => p.getAttribute('hidden')),
             [null, 'until-found', 'until-found', 'until-found'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('tabindex')),
+            ['0', '-1', '-1', '-1'],
           );
         },
       );
@@ -1167,6 +1187,10 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
           assert.deepEqual(
             panels.map((p) => p.getAttribute('hidden')),
             ['until-found', 'until-found', null, 'until-found'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('tabindex')),
+            ['-1', '-1', '0', '-1'],
           );
         },
       );
@@ -1274,6 +1298,10 @@ test('Issue #14 volver-a-ti.js 4-tab explorer behavior', async (t) => {
           assert.deepEqual(
             panels.map((p) => p.getAttribute('hidden')),
             ['until-found', 'until-found', null, 'until-found'],
+          );
+          assert.deepEqual(
+            panels.map((p) => p.getAttribute('tabindex')),
+            ['-1', '-1', '0', '-1'],
           );
         },
       );
