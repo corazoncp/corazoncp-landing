@@ -97,11 +97,15 @@ Each route's `og:description` carries a route-specific Spanish summary (`<= 160`
 
 Before authoring `/volver-a-ti/` and `/descargo/`, a one-time manual step extracts text and embedded images from `drive/02-contenido/servicios/Programa acompañamiento personalizado kundalini yoga.docx` into the gitignored `.internal/` staging folder using `pandoc`. External hotlinked URLs are dropped, approved images are transcoded to `.webp` (`<= 150 KB`) in `landing/public/img/` using `cwebp` or `ffmpeg` with explicit dimensions, and `landing/public/img/og-kundalini.jpg` (`1200x630`, `<= 300 KB`) is generated for WhatsApp previews. Only the top hero image loads eagerly with high priority; below-the-fold images are lazy-loaded.
 
-### 5. Payment Block & Disclaimer Gate (`landing/src/scripts/volver-a-ti.js`)
+### 5. Payment Block, Disclaimer Gate & 4-Tab Explorer (`landing/src/scripts/volver-a-ti.js`)
 
 Inside `#inscripcion` in `landing/volver-a-ti/index.html`, payment links (0, 1, or 2 Ko-fi tier links plus the WhatsApp-routed Zelle link) and an ungated general WhatsApp inquiry link are authored directly in HTML with intact `href` attributes—keeping pricing content out of `landing/vite.config.ts`. In the `0`-Ko-fi launch state, microcopy clarifies that Colombian and international visitors can coordinate enrollment and local payment via the WhatsApp inquiry link alongside US Zelle.
 
 `landing/src/scripts/volver-a-ti.js` synchronizes the disabled state on the gated payment links (Ko-fi tiers and Zelle WhatsApp only; never the general inquiry link) from the checkbox state on both initial load and browser Back-Forward Cache (BFCache) restores. Activating a gated link while the checkbox is unchecked blocks navigation, announces an inline status message associated with the checkbox for screen readers, and moves focus to the checkbox. The pre-filled Zelle WhatsApp message includes an explicit clause stating that the sender read and accepted `/descargo/`.
+
+In addition, `landing/src/scripts/volver-a-ti.js` powers the accessible 4-tab explorer (`Cuatro Modalidades`) on `/volver-a-ti/`:
+*   **DOM contract:** A single non-wrapping `role="tablist"` (`flex-nowrap overflow-x-auto`) with 4 `<button type="button" role="tab">` elements and 4 corresponding `<article role="tabpanel" tabindex="0">` elements. Each `role="tabpanel"` wraps its card styling (`rounded-2xl border border-sage/30 bg-white/80 p-6 sm:p-8 shadow-sm`) in an inner `<div>` so inactive panels with `hidden="until-found"` (`content-visibility: hidden`) collapse to zero height without painting empty bordered strips.
+*   **Keyboard & pointer behavior:** Roving `tabindex` (`"0"` on the active tab, `"-1"` on inactive tabs), `ArrowLeft`/`ArrowRight` (wrapping) and `Home`/`End` keyboard navigation with automatic activation, `beforematch` auto-activation when browser find-in-page matches inside an inactive panel, and `onbeforematch` feature detection falling back to plain `hidden=""` when unsupported.
 
 ### 6. End-to-End Route & Conversion Flow
 
@@ -266,7 +270,7 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
 #### 10. `landing/kundalini/index.html` (Create)
 *   **Type / Scope**: Hub Page Entrypoint (`/kundalini/`)
 *   **Proposed Changes**:
-    *   Include root-relative `<link rel="stylesheet" href="/src/style.css" />`, `<link rel="icon" type="image/png" href="/img/logo.png" />`, Google Fonts links, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
+    *   Include root-relative `<link rel="stylesheet" href="/src/style.css" />` (with self-hosted `@font-face` `/fonts/*.woff2`), `<link rel="icon" type="image/png" href="/img/logo.png" />`, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
     *   Define route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph tags per the metadata table (`og-kundalini.jpg`, `1200` × `630`).
     *   Render Card 1 (*Volver a ti — Acompañamiento personalizado*, using `/img/volver-a-ti-*.webp` or `/img/kundalini-yoga.webp`) linking to `/volver-a-ti/`.
     *   Render Card 2 (*Clases grupales — Miércoles 6:30 PM*, using `/img/kundalini-yoga.webp`) with a non-interactive `Próximamente` badge and an ungated WhatsApp interest link (`https://wa.me/573215428972?text=Hola%20Azu,%20quiero%20recibir%20informaci%C3%B3n%20cuando%20abran%20las%20clases%20grupales%20de%20Kundalini%20Yoga%20de%20los%20mi%C3%A9rcoles.`).
@@ -274,7 +278,7 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
 #### 11. `landing/volver-a-ti/index.html` (Create)
 *   **Type / Scope**: Program Page Entrypoint (`/volver-a-ti/`)
 *   **Proposed Changes**:
-    *   Include root-relative `/src/style.css`, `/img/logo.png`, Google Fonts links, shared partials, `<script type="module" src="/src/scripts/nav-menu.js"></script>`, and `<script type="module" src="/src/scripts/volver-a-ti.js"></script>`.
+    *   Include root-relative `/src/style.css` (with self-hosted `@font-face` `/fonts/*.woff2`), `/img/logo.png`, shared partials, `<script type="module" src="/src/scripts/nav-menu.js"></script>`, and `<script type="module" src="/src/scripts/volver-a-ti.js"></script>`.
     *   Define route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph tags per the metadata table (`og-kundalini.jpg`, `1200` × `630`).
     *   Render extracted program copy with `fetchpriority="high"` (without `loading="lazy"`) only on the top hero image and `loading="lazy"` on below-the-fold images, all with explicit `width`/`height`.
     *   Add `#inscripcion` section containing:
@@ -284,17 +288,18 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
         *   Ungated WhatsApp inquiry `<a>` link (no `data-disclaimer-gate`) on `https://wa.me/573215428972` with `?text=Hola%20Azu,%20quiero%20hacer%20una%20consulta%20sobre%20el%20acompa%C3%B1amiento%20Volver%20a%20ti.` and microcopy noting local Colombia/international coordination in the `0`-Ko-fi state.
         *   Gated WhatsApp Zelle `<a>` link with `data-disclaimer-gate`, `target="_blank" rel="noopener noreferrer"`, on `https://wa.me/573215428972` with `?text=Hola%20Azu,%20he%20le%C3%ADdo%20y%20acepto%20las%20condiciones%20de%20participaci%C3%B3n%20y%20el%20descargo%20de%20responsabilidad%20de%20Volver%20a%20ti,%20y%20quiero%20coordinar%20el%20pago%20por%20Zelle.`.
 
-#### 12. `landing/src/scripts/volver-a-ti.js` (Create)
+#### 12. `landing/src/scripts/volver-a-ti.js` (Create / Update)
 *   **Type / Scope**: Client ES Module (external `'self'` script, no inline handlers)
 *   **Proposed Changes**:
     *   Query `#accept-disclaimer`, `#disclaimer-status`, and `#inscripcion a[data-disclaimer-gate]` (leaving general WhatsApp inquiry and `/descargo/` links untouched).
     *   Set or remove `aria-disabled="true"` based on `checkbox.checked` on initialization, on `checkbox` `change`, and on `window` `pageshow` (preventing BFCache desync), without mutating `href`.
     *   When a gated link is clicked while the checkbox is unchecked (`aria-disabled="true"`), call `preventDefault()`, set `#disclaimer-status` text to `"Por favor marca la casilla de aceptación antes de continuar."`, and call `.focus()` on `#accept-disclaimer`. Clear `#disclaimer-status` when the checkbox is checked.
+    *   Initialize the accessible 4-tab explorer (`Cuatro Modalidades`) when `[role="tablist"]` is present: click and roving-`tabindex` keyboard navigation (`ArrowLeft`/`ArrowRight`/`Home`/`End`), `beforematch` auto-activation for `hidden="until-found"` panels, and `onbeforematch` fallback to `hidden=""` when unsupported.
 
 #### 13. `landing/descargo/index.html` (Create)
 *   **Type / Scope**: Legal / Disclaimer Entrypoint (`/descargo/`)
 *   **Proposed Changes**:
-    *   Include root-relative `/src/style.css`, `/img/logo.png`, Google Fonts links, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
+    *   Include root-relative `/src/style.css` (with self-hosted `@font-face` `/fonts/*.woff2`), `/img/logo.png`, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
     *   Define route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph tags per the metadata table.
     *   Render the full participation conditions and liability disclaimer extracted from the bottom of the `.docx` in small-text formatting with a return link to `/volver-a-ti/#inscripcion`.
 
@@ -347,4 +352,17 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
         *   Returning from `/descargo/` via browser Back preserves synced state via `pageshow`.
         *   With JavaScript disabled, links remain active without `aria-disabled="true"`.
     *   Verify `/descargo/` returns to `/volver-a-ti/#inscripcion` without sticky-header overlap, confirm JPEG Open Graph preview tags on both `/kundalini/` and `/volver-a-ti/`, and confirm zero CSP console errors.
+
+---
+
+### Post-Slice Polish & Hardening (`#11`–`#15`)
+
+Reconciled additions stacked on `feat/kundalini-routes-issue-6` after the initial `#6` route scaffold:
+
+*   **Accessibility & Contrast (`#11`, `tests/a11y-foundations.test.js`):** `<main id="main">` + skip link (`Saltar al contenido`) on all routes, `bg-ivory/95` sticky header, `--color-gold: #7d5d28`, `bg-[#146c3c]` WhatsApp FAB (`48×48` mobile circle), `text-[#4b5950]` footer with `pb-20 sm:py-12` mobile FAB clearance, and `>= 24px` nav/footer tap targets.
+*   **WPO, Self-Hosted Fonts & 404 (`#12`, `tests/wpo-and-404.test.js`):** Self-hosted `latin` `.woff2` fonts in `public/fonts/` with `@font-face` in `src/style.css` (removing external Google Fonts links), branded `404.html` registered in `vite.config.ts`, `twitter:card`, explicit `width`/`height` on all `<img>` tags, and `@view-transition { navigation: auto; }` gated by `prefers-reduced-motion: no-preference`.
+*   **`/volver-a-ti/` Layout Rhythm (`#13`, `tests/volver-a-ti-rhythm.test.js`):** Mobile-first hero image order (`md:order-2` / `md:order-1`) with asymmetric organic rounding, cardless centered philosophy prose + `border-y` gold hairline pull-quote, 2-column checklist (`md:grid-cols-2`) + borderless warm callout, sequential `01–06` timeline (`02`/`03` typographic milestones, `01/04/05/06` `aspect-[16/10]` photos), and a single gated `#inscripcion` booking CTA (`Reservar mi acompañamiento →`, dynamically updated to `Reservar Programa 1 (3 meses)` / `Reservar Programa 2 (6 meses)` + matching `?text=` payload and `Cambiar programa ↑` reset link when clicking `a[data-plan-select]`, persisted via `sessionStorage` across `/descargo/` round-trips; general pre-enrollment inquiries use the floating WhatsApp FAB).
+*   **`/volver-a-ti/` 4-Tab Explorer (`#14`, `tests/kundalini-routes.test.js`):** Merged duplicate modalidad summary/detail cards into one `role="tablist"` (`flex-nowrap overflow-x-auto`, hidden scrollbar, `scrollIntoView` centering) with 4 `role="tab"` buttons and 4 `role="tabpanel"` panels (`tabindex="0"` active / `"-1"` inactive, `hidden="until-found"` with inner card wrapper, `beforematch` auto-activation, `onbeforematch` Safari fallback).
+*   **`/volver-a-ti/` Pricing, Contraindications, Arched Bio & Copy (`#15`, `tests/volver-a-ti-polish.test.js`):** Highlighted Programa 2 (`border-[#7d5d28]/40`, `"Más completo"` pill), grouped inclusions (`Sesiones en vivo`, `Práctica y seguimiento`), split 12 contraindications (`5` commitment + `7` medical) with sage-tinted safety note, added arched `/img/azu-hero.jpg` bio (`529×530`, `loading="lazy"`) with 3 credential badges, and cleaned up parenthetical em-dashes in body `<p>` prose.
+
 

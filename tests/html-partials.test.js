@@ -88,14 +88,42 @@ test('Issue #5 Acceptance Criteria: built partials, navigation and metadata', as
     }
   });
 
-  await t.test('Criterion 2: built header does not expose a /kundalini/ nav link yet', () => {
-    const headerMarkup = extractHeaderMarkup(distHtml);
+  await t.test(
+    'Issue #6: built header exposes a "Kundalini Yoga" link to /kundalini/ between Servicios and Otros Espacios',
+    () => {
+      const headerMarkup = extractHeaderMarkup(distHtml);
+      const kundaliniLink = headerMarkup.match(
+        /<a\b[^>]*\bhref="\/kundalini\/"[^>]*>([\s\S]*?)<\/a>/i,
+      );
+      assert.ok(kundaliniLink, 'Built header must contain a link with href="/kundalini/"');
+      assert.match(
+        kundaliniLink[1].replace(/<[^>]*>/g, ' '),
+        /Kundalini Yoga/,
+        'The /kundalini/ header link must be labelled "Kundalini Yoga"',
+      );
 
-    // Why: /kundalini/ belongs to a later issue; this slice only wires the existing sections.
+      // Why: spec places the route link right after Servicios so the nav mirrors page order.
+      const serviciosIndex = headerMarkup.indexOf('href="/#servicios"');
+      const kundaliniIndex = headerMarkup.indexOf('href="/kundalini/"');
+      const otrosIndex = headerMarkup.indexOf('href="/#otros-espacios"');
+      assert.ok(
+        serviciosIndex !== -1 && serviciosIndex < kundaliniIndex && kundaliniIndex < otrosIndex,
+        'The /kundalini/ link must sit between /#servicios and /#otros-espacios',
+      );
+    },
+  );
+
+  await t.test('Issue #6: /kundalini/ header link is not aria-current on the home route', () => {
+    const headerMarkup = extractHeaderMarkup(distHtml);
+    const kundaliniTag = [...headerMarkup.matchAll(/<a\b[^>]*>/gi)]
+      .map((match) => match[0])
+      .find((tag) => /\bhref="\/kundalini\/"/i.test(tag));
+    assert.ok(kundaliniTag, 'Built header must contain a link with href="/kundalini/"');
+    // Why: on "/" only the brand link is current; a second current item would mislead AT users.
     assert.doesNotMatch(
-      headerMarkup,
-      /href="\/kundalini\//i,
-      'Built header must not expose a /kundalini/ nav link yet',
+      kundaliniTag,
+      /\baria-current=/i,
+      'The /kundalini/ link must not carry aria-current on the home route',
     );
   });
 
@@ -236,21 +264,23 @@ test('Issue #5 Acceptance Criteria: built partials, navigation and metadata', as
     );
   });
 
-  await t.test('Criterion 4: Kundalini service card keeps its live wa.me CTA', () => {
+  await t.test('Issue #6: Kundalini service card CTA opens /kundalini/ in the same tab', () => {
     const kundaliniCard = extractCardByHeading(
       distHtml,
       'Clases de Kundalini Yoga y Acompañamientos',
     );
     assert.ok(kundaliniCard, 'Service Card 2 (Kundalini Yoga) must exist in built HTML');
-    assert.match(
-      kundaliniCard,
-      /href="https:\/\/wa\.me\/573215428972\?text=[^"]*Kundalini/i,
-      'Service Card 2 must keep its live wa.me inquiry link in this issue',
-    );
+    const ctaTag = [...kundaliniCard.matchAll(/<a\b[^>]*>/gi)]
+      .map((match) => match[0])
+      .find((tag) => /\bhref="\/kundalini\/"/i.test(tag));
+    assert.ok(ctaTag, 'Service Card 2 must link to the internal /kundalini/ route');
+    // Why: an internal route is same-site navigation; new-tab attributes are only for external links.
+    assert.doesNotMatch(ctaTag, /\btarget=/i, 'The /kundalini/ card CTA must open in-tab');
+    assert.doesNotMatch(ctaTag, /\brel=/i, 'The /kundalini/ card CTA must not carry rel');
     assert.doesNotMatch(
       kundaliniCard,
-      /href="\/kundalini\//i,
-      'A local /kundalini/ card link belongs to a later issue',
+      /href="https:\/\/wa\.me\//i,
+      'Service Card 2 must no longer carry a direct wa.me CTA',
     );
   });
 });
@@ -333,4 +363,47 @@ test('html-partials-plugin unit behavior', async (t) => {
       assert.doesNotMatch(result, /\bdata-nav-current\b/i);
     },
   );
+
+  // Why: these exercise the real header partial (not a synthetic sample) so the
+  // partial's data-nav-current hints and the plugin's route map stay in sync.
+  const realHeaderHtml = '<!-- @include src/partials/header.html -->';
+
+  function transformRealHeaderFor(routeFile) {
+    const plugin = htmlPartialsPlugin();
+    plugin.configResolved?.({ root: process.cwd() });
+    return plugin.transformIndexHtml.handler(realHeaderHtml, {
+      path: '/index.html',
+      filename: path.resolve(routeFile),
+    });
+  }
+
+  function anchorTagByHref(html, href) {
+    return [...html.matchAll(/<a\b[^>]*>/gi)]
+      .map((match) => match[0])
+      .find((tag) => tag.includes(`href="${href}"`));
+  }
+
+  await t.test(
+    'real header partial marks /kundalini/ link aria-current on kundalini/index.html build',
+    () => {
+      const result = transformRealHeaderFor('kundalini/index.html');
+      const kundaliniTag = anchorTagByHref(result, '/kundalini/');
+      assert.ok(kundaliniTag, 'Header partial must contain a href="/kundalini/" link');
+      assert.match(kundaliniTag, /\baria-current="page"/i);
+      assert.doesNotMatch(anchorTagByHref(result, '/') ?? '', /\baria-current=/i);
+    },
+  );
+
+  for (const routeFile of ['volver-a-ti/index.html', 'descargo/index.html']) {
+    await t.test(`real header partial sets no aria-current on ${routeFile} build`, () => {
+      const result = transformRealHeaderFor(routeFile);
+      assert.ok(
+        anchorTagByHref(result, '/kundalini/'),
+        'Header partial must contain a href="/kundalini/" link',
+      );
+      // Why: these routes have no nav entry, so no item may claim to be current.
+      assert.doesNotMatch(result, /\baria-current=/i);
+      assert.doesNotMatch(result, /\bdata-nav-current\b/i);
+    });
+  }
 });
