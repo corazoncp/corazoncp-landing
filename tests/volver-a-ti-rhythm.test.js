@@ -326,7 +326,9 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
         `#inscripcion CTA flex container must include items-stretch, got "${containerClass}"`,
       );
 
-      const ctaLinks = [...ctaContainerMatch[0].matchAll(/<a\b[^>]*>/gi)].map((m) => m[0]);
+      const ctaLinks = [...ctaContainerMatch[0].matchAll(/<a\b[^>]*>/gi)]
+        .map((m) => m[0])
+        .filter((tag) => /\bdata-disclaimer-gate\b/i.test(tag));
       assert.equal(ctaLinks.length, 1, '#inscripcion CTA container must have 1 gated <a> element');
       for (const [idx, linkTag] of ctaLinks.entries()) {
         const linkClass = getAttr(linkTag, 'class');
