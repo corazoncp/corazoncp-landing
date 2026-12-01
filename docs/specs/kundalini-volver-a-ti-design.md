@@ -270,7 +270,7 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
 #### 10. `landing/kundalini/index.html` (Create)
 *   **Type / Scope**: Hub Page Entrypoint (`/kundalini/`)
 *   **Proposed Changes**:
-    *   Include root-relative `<link rel="stylesheet" href="/src/style.css" />`, `<link rel="icon" type="image/png" href="/img/logo.png" />`, Google Fonts links, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
+    *   Include root-relative `<link rel="stylesheet" href="/src/style.css" />` (with self-hosted `@font-face` `/fonts/*.woff2`), `<link rel="icon" type="image/png" href="/img/logo.png" />`, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
     *   Define route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph tags per the metadata table (`og-kundalini.jpg`, `1200` × `630`).
     *   Render Card 1 (*Volver a ti — Acompañamiento personalizado*, using `/img/volver-a-ti-*.webp` or `/img/kundalini-yoga.webp`) linking to `/volver-a-ti/`.
     *   Render Card 2 (*Clases grupales — Miércoles 6:30 PM*, using `/img/kundalini-yoga.webp`) with a non-interactive `Próximamente` badge and an ungated WhatsApp interest link (`https://wa.me/573215428972?text=Hola%20Azu,%20quiero%20recibir%20informaci%C3%B3n%20cuando%20abran%20las%20clases%20grupales%20de%20Kundalini%20Yoga%20de%20los%20mi%C3%A9rcoles.`).
@@ -278,7 +278,7 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
 #### 11. `landing/volver-a-ti/index.html` (Create)
 *   **Type / Scope**: Program Page Entrypoint (`/volver-a-ti/`)
 *   **Proposed Changes**:
-    *   Include root-relative `/src/style.css`, `/img/logo.png`, Google Fonts links, shared partials, `<script type="module" src="/src/scripts/nav-menu.js"></script>`, and `<script type="module" src="/src/scripts/volver-a-ti.js"></script>`.
+    *   Include root-relative `/src/style.css` (with self-hosted `@font-face` `/fonts/*.woff2`), `/img/logo.png`, shared partials, `<script type="module" src="/src/scripts/nav-menu.js"></script>`, and `<script type="module" src="/src/scripts/volver-a-ti.js"></script>`.
     *   Define route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph tags per the metadata table (`og-kundalini.jpg`, `1200` × `630`).
     *   Render extracted program copy with `fetchpriority="high"` (without `loading="lazy"`) only on the top hero image and `loading="lazy"` on below-the-fold images, all with explicit `width`/`height`.
     *   Add `#inscripcion` section containing:
@@ -299,7 +299,7 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
 #### 13. `landing/descargo/index.html` (Create)
 *   **Type / Scope**: Legal / Disclaimer Entrypoint (`/descargo/`)
 *   **Proposed Changes**:
-    *   Include root-relative `/src/style.css`, `/img/logo.png`, Google Fonts links, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
+    *   Include root-relative `/src/style.css` (with self-hosted `@font-face` `/fonts/*.woff2`), `/img/logo.png`, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
     *   Define route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph tags per the metadata table.
     *   Render the full participation conditions and liability disclaimer extracted from the bottom of the `.docx` in small-text formatting with a return link to `/volver-a-ti/#inscripcion`.
 
@@ -352,4 +352,17 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
         *   Returning from `/descargo/` via browser Back preserves synced state via `pageshow`.
         *   With JavaScript disabled, links remain active without `aria-disabled="true"`.
     *   Verify `/descargo/` returns to `/volver-a-ti/#inscripcion` without sticky-header overlap, confirm JPEG Open Graph preview tags on both `/kundalini/` and `/volver-a-ti/`, and confirm zero CSP console errors.
+
+---
+
+### Post-Slice Polish & Hardening (`#11`–`#15`)
+
+Reconciled additions stacked on `feat/kundalini-routes-issue-6` after the initial `#6` route scaffold:
+
+*   **Accessibility & Contrast (`#11`, `tests/a11y-foundations.test.js`):** `<main id="main">` + skip link (`Saltar al contenido`) on all routes, `bg-ivory/95` sticky header, `--color-gold: #7d5d28`, `bg-[#146c3c]` WhatsApp FAB (`48×48` mobile circle), `text-[#4b5950]` footer with `pb-20 sm:py-12` mobile FAB clearance, and `>= 24px` nav/footer tap targets.
+*   **WPO, Self-Hosted Fonts & 404 (`#12`, `tests/wpo-and-404.test.js`):** Self-hosted `latin` `.woff2` fonts in `public/fonts/` with `@font-face` in `src/style.css` (removing external Google Fonts links), branded `404.html` registered in `vite.config.ts`, `twitter:card`, explicit `width`/`height` on all `<img>` tags, and `@view-transition { navigation: auto; }` gated by `prefers-reduced-motion: no-preference`.
+*   **`/volver-a-ti/` Layout Rhythm (`#13`, `tests/volver-a-ti-rhythm.test.js`):** Mobile-first hero image order (`md:order-2` / `md:order-1`) with asymmetric organic rounding, cardless centered philosophy prose + `border-y` gold hairline pull-quote, 2-column checklist (`md:grid-cols-2`) + borderless warm callout, sequential `01–06` timeline (`02`/`03` typographic milestones, `01/04/05/06` `aspect-[16/10]` photos), and balanced `items-stretch` `#inscripcion` CTAs (`Pagar con Zelle (WhatsApp) →`).
+*   **`/volver-a-ti/` 4-Tab Explorer (`#14`, `tests/kundalini-routes.test.js`):** Merged duplicate modalidad summary/detail cards into one `role="tablist"` (`flex-nowrap overflow-x-auto`, hidden scrollbar, `scrollIntoView` centering) with 4 `role="tab"` buttons and 4 `role="tabpanel"` panels (`tabindex="0"` active / `"-1"` inactive, `hidden="until-found"` with inner card wrapper, `beforematch` auto-activation, `onbeforematch` Safari fallback).
+*   **`/volver-a-ti/` Pricing, Contraindications, Arched Bio & Copy (`#15`, `tests/volver-a-ti-polish.test.js`):** Highlighted Programa 2 (`border-[#7d5d28]/40`, `"Más completo"` pill), grouped inclusions (`Sesiones en vivo`, `Práctica y seguimiento`), split 12 contraindications (`5` commitment + `7` medical) with sage-tinted safety note, added arched `/img/azu-hero.jpg` bio (`529×530`, `loading="lazy"`) with 3 credential badges, and cleaned up parenthetical em-dashes in body `<p>` prose.
+
 

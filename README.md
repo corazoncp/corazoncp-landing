@@ -18,18 +18,19 @@ A static-first, mobile-first Spanish website built to introduce Azu's holistic p
 
 - **Build & Dev:** [Vite+](https://vite.dev) (`vp`) with Tailwind CSS v4 (`@tailwindcss/vite`) and a build-time HTML partial plugin (`scripts/html-partials-plugin.ts`).
 - **Linting & Formatting:** Biome (`biome check .`).
-- **Contract Tests:** Hermetic `node:test` suites (`tests/*.test.js`: `hero-whatsapp.test.js`, `services-catalog.test.js`, `html-partials.test.js`, `nav-menu.test.js`, `kundalini-routes.test.js`, `media-assets.test.js`) asserting against built `dist/` output via `pretest: vp build`.
+- **Contract Tests:** Hermetic `node:test` suites (`tests/*.test.js`: `hero-whatsapp.test.js`, `services-catalog.test.js`, `html-partials.test.js`, `nav-menu.test.js`, `kundalini-routes.test.js`, `media-assets.test.js`, `a11y-foundations.test.js`, `wpo-and-404.test.js`, `volver-a-ti-rhythm.test.js`, `volver-a-ti-polish.test.js`) asserting against built `dist/` output via `pretest: vp build`.
 - **Hosting & Security:** Cloudflare Pages with static security headers (`public/_headers`) and `public/robots.txt`.
 
 ---
 
 ## Multi-Page Structure
 
-- **Routes (`vite.config.ts`):** Four static HTML entrypoints built into `dist/`:
+- **Routes (`vite.config.ts`):** Five static HTML entrypoints built into `dist/`:
   - `/` (`index.html`) — Main landing page
   - `/kundalini/` (`kundalini/index.html`) — Kundalini Yoga overview and class paths
   - `/volver-a-ti/` (`volver-a-ti/index.html`) — «Volver a ti» program details and enrollment
   - `/descargo/` (`descargo/index.html`) — Practice disclaimer and informed-consent terms
+  - `/404.html` (`404.html`) — Branded fallback page with shared partials and home CTA
 - **Shared Partials (`src/partials/`):** `header.html`, `footer.html`, and `whatsapp-fab.html`, inlined at build time by `scripts/html-partials-plugin.ts`.
 - **Client ES Modules (`src/scripts/`):**
   - `nav-menu.js` — Mobile disclosure navigation behavior.
