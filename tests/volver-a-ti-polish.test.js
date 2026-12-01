@@ -1,0 +1,249 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+
+const VOLVER_A_TI_PATH = 'dist/volver-a-ti/index.html';
+const HOME_PATH = 'dist/index.html';
+
+function readDistHtml(relPath) {
+  const resolved = path.resolve(relPath);
+  assert.ok(fs.existsSync(resolved), `${relPath} must exist after build`);
+  return fs.readFileSync(resolved, 'utf-8');
+}
+
+function extractMain(html, label) {
+  const match = html.match(/<main\b[^>]*\bid="main"[^>]*>([\s\S]*?)<\/main>/i);
+  assert.ok(match, `${label} must contain <main id="main">`);
+  return match[1];
+}
+
+function extractSections(mainHtml) {
+  return [...mainHtml.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/gi)].map((m) => m[0]);
+}
+
+function getAttr(tagHtml, attrName) {
+  const match = tagHtml.match(new RegExp(`\\b${attrName}="([^"]*)"`, 'i'));
+  return match ? match[1] : '';
+}
+
+test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindications split, arched bio, and copy punctuation', async (t) => {
+  const volverHtml = readDistHtml(VOLVER_A_TI_PATH);
+  const volverMain = extractMain(volverHtml, VOLVER_A_TI_PATH);
+  const volverSections = extractSections(volverMain);
+
+  await t.test(
+    'Criterion 1: #paquetes highlights Programa 2 with border-[#7d5d28]/40 + "Más completo" pill and groups inclusions in both cards',
+    () => {
+      const paquetesSection = volverSections.find((section) =>
+        /\bid=["']?paquetes["']?/i.test(section),
+      );
+      assert.ok(paquetesSection, 'Section #paquetes must exist');
+
+      const articles = [
+        ...paquetesSection.matchAll(/<article\b([^>]*)>([\s\S]*?)<\/article>/gi),
+      ].map((m) => ({
+        attrs: m[1],
+        inner: m[2],
+      }));
+      assert.equal(articles.length, 2, '#paquetes must contain exactly 2 <article> package cards');
+
+      const programa1 = articles.find((a) => a.inner.includes('Programa 1 —'));
+      const programa2 = articles.find((a) => a.inner.includes('Programa 2 —'));
+      assert.ok(programa1, '#paquetes must include Programa 1 <article>');
+      assert.ok(programa2, '#paquetes must include Programa 2 <article>');
+
+      // Why: Programa 2 is the recommended 6-month tier and uses a warm gold border + pill badge for visual hierarchy.
+      const p2Classes = getAttr(`<article ${programa2.attrs}>`, 'class').split(/\s+/);
+      assert.ok(
+        p2Classes.includes('border-[#7d5d28]/40'),
+        `Programa 2 <article> must include border-[#7d5d28]/40, got "${p2Classes.join(' ')}"`,
+      );
+      assert.match(
+        programa2.inner,
+        /<span\b[^>]*\brounded-full\b[^>]*>\s*Más completo\s*<\/span>/i,
+        'Programa 2 <article> must include a "Más completo" pill badge',
+      );
+
+      const expectedCards = [
+        { name: 'Programa 1', card: programa1, price: '$333 USD' },
+        { name: 'Programa 2', card: programa2, price: '$639 USD' },
+      ];
+
+      for (const { name, card, price } of expectedCards) {
+        assert.ok(card.inner.includes(price), `${name} must preserve pricing "${price}"`);
+        assert.ok(card.inner.includes('BONUS:'), `${name} must preserve "BONUS:" block`);
+
+        const liveIdx = card.inner.indexOf('Sesiones en vivo');
+        const practiceIdx = card.inner.indexOf('Práctica y seguimiento');
+        assert.ok(liveIdx !== -1, `${name} must group inclusions under "Sesiones en vivo"`);
+        assert.ok(
+          practiceIdx !== -1,
+          `${name} must group inclusions under "Práctica y seguimiento"`,
+        );
+        assert.ok(
+          liveIdx < practiceIdx,
+          `${name} must place "Sesiones en vivo" before "Práctica y seguimiento"`,
+        );
+      }
+    },
+  );
+
+  await t.test(
+    'Criterion 2: Contraindications split into Compromiso y enfoque (5) + Salud y contraindicaciones médicas (7) and sage safety note',
+    () => {
+      const contraindicationsSection = volverSections.find((section) =>
+        section.includes('Este espacio no es para ti si…'),
+      );
+      assert.ok(contraindicationsSection, 'Section "Este espacio no es para ti si…" must exist');
+
+      const compromisoIdx = contraindicationsSection.indexOf('Compromiso y enfoque');
+      const saludIdx = contraindicationsSection.indexOf('Salud y contraindicaciones médicas');
+      assert.ok(
+        compromisoIdx !== -1,
+        'Contraindications section must include "Compromiso y enfoque" sub-block',
+      );
+      assert.ok(
+        saludIdx !== -1,
+        'Contraindications section must include "Salud y contraindicaciones médicas" sub-block',
+      );
+      assert.ok(
+        compromisoIdx < saludIdx,
+        '"Compromiso y enfoque" must appear before "Salud y contraindicaciones médicas"',
+      );
+
+      // Why: slicing between sub-block headings verifies the exact 5 + 7 bullet split without relying on outer wrapper classes.
+      const compromisoChunk = contraindicationsSection.slice(compromisoIdx, saludIdx);
+      const compromisoUlMatch = compromisoChunk.match(/<ul\b[^>]*>([\s\S]*?)<\/ul>/i);
+      assert.ok(compromisoUlMatch, '"Compromiso y enfoque" must contain a <ul>');
+      const compromisoItems = [...compromisoUlMatch[1].matchAll(/<li\b[^>]*>/gi)];
+      assert.equal(
+        compromisoItems.length,
+        5,
+        `"Compromiso y enfoque" must contain 5 <li> items, found ${compromisoItems.length}`,
+      );
+
+      const saludChunk = contraindicationsSection.slice(saludIdx);
+      const saludUlMatch = saludChunk.match(/<ul\b[^>]*>([\s\S]*?)<\/ul>/i);
+      assert.ok(saludUlMatch, '"Salud y contraindicaciones médicas" must contain a <ul>');
+      const saludItems = [...saludUlMatch[1].matchAll(/<li\b[^>]*>/gi)];
+      assert.equal(
+        saludItems.length,
+        7,
+        `"Salud y contraindicaciones médicas" must contain 7 <li> items, found ${saludItems.length}`,
+      );
+
+      // Why: the medical safety note should feel calm and integrated (sage tint) rather than a stark white card.
+      const safetyNoteMatch = contraindicationsSection.match(
+        /<div\b([^>]*)>\s*<h3\b[^>]*>\s*¿Tienes alguna condición médica o tomas medicación\?/i,
+      );
+      assert.ok(
+        safetyNoteMatch,
+        'Contraindications section must contain the "¿Tienes alguna condición médica o tomas medicación?" container',
+      );
+      const safetyNoteClass = getAttr(`<div ${safetyNoteMatch[1]}>`, 'class');
+      assert.match(
+        safetyNoteClass,
+        /\bbg-sage\/\d+\b/,
+        `Medical safety note container must use a bg-sage/ tint class, got "${safetyNoteClass}"`,
+      );
+      assert.doesNotMatch(
+        safetyNoteClass,
+        /\bbg-white\/80\b/,
+        `Medical safety note container must not use bg-white/80, got "${safetyNoteClass}"`,
+      );
+    },
+  );
+
+  await t.test(
+    'Criterion 3: "Sobre la instructora" renders arched azu-hero.jpg (529x530, lazy) and 3 credential badges',
+    () => {
+      const bioSection = volverSections.find((section) => section.includes('Sobre la instructora'));
+      assert.ok(bioSection, 'Section "Sobre la instructora" must exist');
+
+      const imgMatch = bioSection.match(/<img\b[^>]*src="\/img\/azu-hero\.jpg"[^>]*>/i);
+      assert.ok(imgMatch, 'Bio section must render <img src="/img/azu-hero.jpg">');
+      const imgTag = imgMatch[0];
+
+      assert.equal(getAttr(imgTag, 'width'), '529', 'Instructor bio image must have width="529"');
+      assert.equal(getAttr(imgTag, 'height'), '530', 'Instructor bio image must have height="530"');
+      assert.equal(
+        getAttr(imgTag, 'loading'),
+        'lazy',
+        'Instructor bio image must have loading="lazy"',
+      );
+
+      // Why: arched rounding (rounded-t-full or rounded-t-[...]) may sit on the <img> or its immediate wrapper <div>.
+      const imgClass = getAttr(imgTag, 'class');
+      const wrapperMatch = bioSection.match(
+        /<div\b([^>]*)>\s*<img\b[^>]*src="\/img\/azu-hero\.jpg"[^>]*>/i,
+      );
+      const wrapperClass = wrapperMatch ? getAttr(`<div ${wrapperMatch[1]}>`, 'class') : '';
+      assert.match(
+        `${imgClass} ${wrapperClass}`,
+        /\brounded-t-(?:full|\[[^\]]+\])\b/,
+        `Instructor bio portrait must use arched rounding (rounded-t-full or rounded-t-[...]), got img="${imgClass}" wrapper="${wrapperClass}"`,
+      );
+
+      for (const badge of [
+        '200h RYT · Yoga Alliance',
+        'KRI · Escuela Narayan',
+        'Terapia de Oida',
+      ]) {
+        assert.ok(
+          bioSection.includes(badge),
+          `Instructor bio must render credential badge "${badge}"`,
+        );
+      }
+    },
+  );
+
+  await t.test(
+    'Criterion 4: Body prose <p> elements inside <main> have zero em-dashes while headings, <title>, and og:title keep "—"',
+    () => {
+      const homeHtml = readDistHtml(HOME_PATH);
+      const homeMain = extractMain(homeHtml, HOME_PATH);
+
+      const pages = [
+        { label: VOLVER_A_TI_PATH, html: volverHtml, main: volverMain },
+        { label: HOME_PATH, html: homeHtml, main: homeMain },
+      ];
+
+      for (const page of pages) {
+        const paragraphs = [...page.main.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)];
+        assert.ok(paragraphs.length > 0, `${page.label} <main> must contain <p> elements`);
+
+        for (const [idx, pMatch] of paragraphs.entries()) {
+          assert.ok(
+            !pMatch[1].includes('—'),
+            `${page.label} <main> <p> #${idx + 1} must not contain em-dash "—": ${pMatch[1].trim().slice(0, 100)}`,
+          );
+        }
+
+        const titleMatch = page.html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+        assert.ok(titleMatch, `${page.label} must contain <title>`);
+        assert.ok(
+          titleMatch[1].includes('—'),
+          `${page.label} <title> must preserve em-dash "—", got "${titleMatch[1]}"`,
+        );
+
+        const ogTitleMatch = page.html.match(/<meta\b[^>]*\bproperty=["']og:title["'][^>]*>/i);
+        assert.ok(ogTitleMatch, `${page.label} must contain og:title meta tag`);
+        const ogContent = getAttr(ogTitleMatch[0], 'content');
+        assert.ok(
+          ogContent.includes('—'),
+          `${page.label} og:title must preserve em-dash "—", got "${ogContent}"`,
+        );
+      }
+
+      // Why: section/card headings intentionally use "—" as a typographic separator in Spanish titles.
+      for (const headingPrefix of ['Programa 1 —', 'Programa 2 —', 'Sobre la instructora —']) {
+        assert.match(
+          volverMain,
+          new RegExp(`<h[23]\\b[^>]*>[^<]*${headingPrefix}`, 'i'),
+          `${VOLVER_A_TI_PATH} must preserve heading "${headingPrefix}"`,
+        );
+      }
+    },
+  );
+});
