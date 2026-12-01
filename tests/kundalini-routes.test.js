@@ -645,7 +645,7 @@ test('Issue #6 built routes, metadata, navigation state, and page contracts', as
   );
 
   await t.test(
-    '/volver-a-ti/ #inscripcion wires ungated inquiry link, gated Zelle & Ko-fi links, and zero hardcoded aria-disabled',
+    '/volver-a-ti/ #inscripcion wires single gated WhatsApp booking link, optional Ko-fi links, and zero hardcoded aria-disabled',
     () => {
       const html = readBuiltRoute('volver-a-ti/index.html');
       assert.equal(
@@ -662,14 +662,22 @@ test('Issue #6 built routes, metadata, navigation state, and page contracts', as
           (attrValue(tag, 'href') ?? '').startsWith('https://wa.me/573215428972') &&
           attrValue(tag, 'data-disclaimer-gate') === null,
       );
-      assert.ok(ungatedWa.length >= 1, 'Expected ungated WhatsApp inquiry link in #inscripcion');
+      assert.equal(
+        ungatedWa.length,
+        0,
+        'Expected no duplicate ungated WhatsApp link inside #inscripcion (floating FAB handles general inquiries)',
+      );
 
       const gatedZelle = anchors.filter(
         (tag) =>
           (attrValue(tag, 'href') ?? '').startsWith('https://wa.me/573215428972') &&
           attrValue(tag, 'data-disclaimer-gate') !== null,
       );
-      assert.equal(gatedZelle.length, 1, 'Expected one gated Zelle WhatsApp link in #inscripcion');
+      assert.equal(
+        gatedZelle.length,
+        1,
+        'Expected one gated WhatsApp booking link in #inscripcion',
+      );
       assert.equal(attrValue(gatedZelle[0], 'target'), '_blank');
       const zelleRel = new Set((attrValue(gatedZelle[0], 'rel') ?? '').split(/\s+/));
       assert.ok(zelleRel.has('noopener') && zelleRel.has('noreferrer'));

@@ -296,7 +296,7 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
   );
 
   await t.test(
-    'Criterion 5: #inscripcion uses concise Zelle CTA label and items-stretch/items-center/justify-center balance',
+    'Criterion 5: #inscripcion uses single concise gated CTA ("Reservar mi acompañamiento") with centered alignment',
     () => {
       const inscripcionSection = sections.find((section) =>
         /\bid=["']?inscripcion["']?/i.test(section),
@@ -305,19 +305,19 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
 
       assert.doesNotMatch(
         inscripcionSection,
-        /Coordinar pago por Zelle \(WhatsApp\)/,
-        '#inscripcion must replace verbose "Coordinar pago por Zelle (WhatsApp)" label',
+        /Coordinar pago por Zelle \(WhatsApp\)|Pagar con Zelle \(WhatsApp\)|Hacer una consulta por WhatsApp/,
+        '#inscripcion must replace redundant dual WhatsApp CTAs with single booking CTA',
       );
       assert.match(
         inscripcionSection,
-        /Pagar con Zelle \(WhatsApp\)/,
-        '#inscripcion gated CTA must display "Pagar con Zelle (WhatsApp)"',
+        /Reservar mi acompañamiento/,
+        '#inscripcion gated CTA must display "Reservar mi acompañamiento"',
       );
 
       const ctaContainerMatch = inscripcionSection.match(
         /<div\b([^>]*)>\s*<a\b[^>]*data-disclaimer-gate\b[\s\S]*?<\/div>/i,
       );
-      assert.ok(ctaContainerMatch, '#inscripcion must contain a flex container wrapping the CTAs');
+      assert.ok(ctaContainerMatch, '#inscripcion must contain a flex container wrapping the CTA');
 
       const containerClass = getAttr(`<div ${ctaContainerMatch[1]}>`, 'class');
       assert.match(
@@ -327,7 +327,7 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
       );
 
       const ctaLinks = [...ctaContainerMatch[0].matchAll(/<a\b[^>]*>/gi)].map((m) => m[0]);
-      assert.equal(ctaLinks.length, 2, '#inscripcion CTA container must have 2 <a> elements');
+      assert.equal(ctaLinks.length, 1, '#inscripcion CTA container must have 1 gated <a> element');
       for (const [idx, linkTag] of ctaLinks.entries()) {
         const linkClass = getAttr(linkTag, 'class');
         assert.match(
