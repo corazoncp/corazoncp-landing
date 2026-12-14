@@ -11,7 +11,7 @@
 This design expands `landing/` (`corazoncp-landing`), the public website for **El Corazón como Portal** owned by practitioner **Azu (Azucena Sánchez)**, from a single-page site into a 4-page Spanish-only static site. The site builds with `Vite+` (`vp`, the Vite-based CLI configured in `landing/package.json`) and deploys to Cloudflare Pages. The parent workspace contains `landing/`, a sibling `drive/` repo mirrored from Google Drive, a gitignored `.internal/` staging folder, and organization-level `ROADMAP.md` and `AGENTS.md`.
 
 *   `/` (`landing/index.html`): Updates Service Card 2 (*Clases de Kundalini Yoga y Acompañamientos*) to route to `/kundalini/` instead of opening WhatsApp directly.
-*   `/kundalini/` (`landing/kundalini/index.html`): Hub page presenting two paths—*Volver a ti* (linking to `/volver-a-ti/`) and *Clases grupales — Miércoles 6:30 PM* (placeholder state until Azu provides copy).
+*   `/kundalini/` (`landing/kundalini/index.html`): Hub page presenting two paths—*Volver a ti* (linking to `/volver-a-ti/`) and active simultaneous hybrid *Clases grupales — Miércoles 6:30 PM* (`hora Colombia`, in-person in Valledupar and online via Zoom, coordinated manually via WhatsApp).
 *   `/volver-a-ti/` (`landing/volver-a-ti/index.html`): Dedicated program page presenting the approved copy from `drive/02-contenido/servicios/Programa acompañamiento personalizado kundalini yoga.docx`, a pre-payment disclaimer checkbox gating payment links, 0–2 static Ko-fi tier links, an ungated WhatsApp inquiry CTA, and a gated WhatsApp-routed Zelle CTA.
 *   `/descargo/` (`landing/descargo/index.html`): Small-text legal page (*Condiciones de participación y descargo de responsabilidad*) sourced from the bottom of the same `.docx`, linked from `/volver-a-ti/` and returning to `/volver-a-ti/#inscripcion`.
 
@@ -30,7 +30,7 @@ Azu currently answers Kundalini Yoga inquiries by pasting long program text dire
 ## Non-Goals
 
 *   Implementing backend APIs (`corazoncp-api`), payment gateway webhooks (Wompi/Stripe), databases, user authentication, or Zoom scheduling.
-*   Publishing final copy for Wednesday 6:30 PM group classes (held as a placeholder on `/kundalini/`).
+*   Automated Zoom link provisioning, payment-gated group checkout, and dynamic browser timezone conversion for Wednesday group classes (deferred to Milestone 2).
 *   Implementing English (`/en/`) translations or bilingual routing for the new pages (deferred to Milestone 1 Slice 5 in `ROADMAP.md`).
 *   Tracking outbound clicks to Ko-fi or WhatsApp with cookies or third-party scripts.
 *   Applying the v2 full-site redesign (`drive/01-comunicacion/ideas/spec-rediseno-detallado.md`).
@@ -38,7 +38,7 @@ Azu currently answers Kundalini Yoga inquiries by pasting long program text dire
 ## Open Questions
 
 *   **Tier Names, Prices, and Ko-fi URLs (`"Programa 1 y 2"`)**: `"Programa 1 y 2"` is Azu's placeholder notation at the end of `drive/02-contenido/servicios/Programa acompañamiento personalizado kundalini yoga.docx` for two pending payment tiers of *Volver a ti*. Exact labels, prices, and Ko-fi URLs are pending Azu's response to her Google Form (`El Corazón como Portal — Decisiones Pendientes`). `/volver-a-ti/` can launch with `0` Ko-fi tiers and add 1–2 Ko-fi links in a follow-up HTML edit once confirmed.
-*   **Group Classes Copy**: Final copy for Wednesday 6:30 PM group classes is pending from Azu; `/kundalini/` will ship with a placeholder state for this second card.
+*   **Group Classes Copy**: Resolved — Wednesday 6:30 PM (`hora Colombia`) is confirmed as one simultaneous hybrid session (Valledupar in-person and online via Zoom); staged PR #10 Spanish copy awaits Azu's final sign-off before merge.
 
 ## Critical User Journeys (CUJs)
 
@@ -67,7 +67,7 @@ Azu currently answers Kundalini Yoga inquiries by pasting long program text dire
 `landing/vite.config.ts` will configure four directory-index HTML entrypoints so `vp dev` and Cloudflare Pages serve identical trailing-slash URLs without rewrite middleware:
 
 *   `/` → `landing/index.html` (Service Card 2 routes to `/kundalini/`)
-*   `/kundalini/` → `landing/kundalini/index.html` (*Volver a ti* card → `/volver-a-ti/` + placeholder *Clases grupales — Miércoles 6:30 PM* card)
+*   `/kundalini/` → `landing/kundalini/index.html` (*Volver a ti* card → `/volver-a-ti/` + active dual-modality *Clases grupales — Miércoles 6:30 PM* card routing to WhatsApp)
 *   `/volver-a-ti/` → `landing/volver-a-ti/index.html` (full program copy from the `.docx`, `#inscripcion` payment/disclaimer block with 0–2 Ko-fi links, an ungated WhatsApp inquiry CTA, and a gated WhatsApp Zelle CTA)
 *   `/descargo/` → `landing/descargo/index.html` (small-text legal/participation disclaimer from the bottom of the same `.docx`, returning to `/volver-a-ti/#inscripcion`)
 
@@ -113,7 +113,7 @@ In addition, `landing/src/scripts/volver-a-ti.js` powers the accessible 4-tab ex
 flowchart LR
     HOME["/ (Card 2)"] --> HUB["/kundalini/"]
     HUB --> VOLVER["/volver-a-ti/"]
-    HUB --> GROUP["Clases grupales (Placeholder)"]
+    HUB --> GROUP["Clases grupales (Valledupar & Zoom)"]
     VOLVER -- "Read terms" --> DESCARGO["/descargo/"]
     DESCARGO -- "Return link" --> INSCRIPCION["/volver-a-ti/#inscripcion"]
     VOLVER -- "Ungated" --> INQUIRY["WhatsApp Inquiry Link"]
@@ -273,7 +273,7 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
     *   Include root-relative `<link rel="stylesheet" href="/src/style.css" />` (with self-hosted `@font-face` `/fonts/*.woff2`), `<link rel="icon" type="image/png" href="/img/logo.png" />`, shared partials, and `<script type="module" src="/src/scripts/nav-menu.js"></script>`.
     *   Define route-specific `<title>`, `<meta name="description">`, `<link rel="canonical">`, and Open Graph tags per the metadata table (`og-kundalini.jpg`, `1200` × `630`).
     *   Render Card 1 (*Volver a ti — Acompañamiento personalizado*, using `/img/volver-a-ti-*.webp` or `/img/kundalini-yoga.webp`) linking to `/volver-a-ti/`.
-    *   Render Card 2 (*Clases grupales — Miércoles 6:30 PM*, using `/img/kundalini-yoga.webp`) with a non-interactive `Próximamente` badge and an ungated WhatsApp interest link (`https://wa.me/573215428972?text=Hola%20Azu,%20quiero%20recibir%20informaci%C3%B3n%20cuando%20abran%20las%20clases%20grupales%20de%20Kundalini%20Yoga%20de%20los%20mi%C3%A9rcoles.`).
+    *   Render Card 2 (*Clases grupales — Miércoles 6:30 PM*, using `/img/kundalini-yoga.webp`) with a pill-free dual-modality gold eyebrow (`Presencial & Online` / `Espacio Grupal`), static `hora Colombia` body copy covering in-person Valledupar and online Zoom, and an ungated WhatsApp inquiry link (`https://wa.me/573215428972?text=Hola%20Azu%2C%20quiero%20informaci%C3%B3n%20e%20inscribirme%20en%20Kundalini%20Yoga%20Clases%20Grupales%20%28mi%C3%A9rcoles%206%3A30%20PM%2C%20hora%20Colombia%29%20en%20modalidad%20presencial%20en%20Valledupar%20u%20online%20por%20Zoom.`).
 
 #### 11. `landing/volver-a-ti/index.html` (Create)
 *   **Type / Scope**: Program Page Entrypoint (`/volver-a-ti/`)
@@ -355,7 +355,7 @@ All 4 routes include `<title>`, `<meta name="description">`, `<link rel="canonic
 
 ---
 
-### Post-Slice Polish & Hardening (`#11`–`#15`)
+### Post-Slice Polish & Hardening (`#11`–`#15`, PR `#10`)
 
 Reconciled additions stacked on `feat/kundalini-routes-issue-6` after the initial `#6` route scaffold:
 
@@ -364,5 +364,6 @@ Reconciled additions stacked on `feat/kundalini-routes-issue-6` after the initia
 *   **`/volver-a-ti/` Layout Rhythm (`#13`, `tests/volver-a-ti-rhythm.test.js`):** Mobile-first hero image order (`md:order-2` / `md:order-1`) with asymmetric organic rounding, cardless centered philosophy prose + `border-y` gold hairline pull-quote, 2-column checklist (`md:grid-cols-2`) + borderless warm callout, sequential `01–06` timeline (`02`/`03` typographic milestones, `01/04/05/06` `aspect-[16/10]` photos), and a single gated `#inscripcion` booking CTA (`Reservar mi acompañamiento →`, dynamically updated to `Reservar Programa 1 (3 meses)` / `Reservar Programa 2 (6 meses)` + matching `?text=` payload and `Cambiar programa ↑` reset link when clicking `a[data-plan-select]`, persisted via `sessionStorage` across `/descargo/` round-trips; general pre-enrollment inquiries use the floating WhatsApp FAB).
 *   **`/volver-a-ti/` 4-Tab Explorer (`#14`, `tests/kundalini-routes.test.js`):** Merged duplicate modalidad summary/detail cards into one `role="tablist"` (`flex-nowrap overflow-x-auto`, hidden scrollbar, `scrollIntoView` centering) with 4 `role="tab"` buttons and 4 `role="tabpanel"` panels (`tabindex="0"` active / `"-1"` inactive, `hidden="until-found"` with inner card wrapper, `beforematch` auto-activation, `onbeforematch` Safari fallback).
 *   **`/volver-a-ti/` Pricing, Contraindications, Arched Bio & Copy (`#15`, `tests/volver-a-ti-polish.test.js`):** Highlighted Programa 2 (`border-[#7d5d28]/40`, `"Más completo"` pill), grouped inclusions (`Sesiones en vivo`, `Práctica y seguimiento`), split 12 contraindications (`5` commitment + `7` medical) with sage-tinted safety note, added arched `/img/azu-hero.jpg` bio (`529×530`, `loading="lazy"`) with 3 credential badges, and cleaned up parenthetical em-dashes in body `<p>` prose.
+*   **PR `#10` Active Group Classes & Limited-Spots Refinements (`tests/kundalini-routes.test.js`, `tests/volver-a-ti-polish.test.js`):** Activated `/kundalini/` Card 2 for simultaneous hybrid Wednesday 6:30 PM (`hora Colombia`, Valledupar + Zoom) manual WhatsApp registration (removing the `Próximamente` pill, adding responsive `flex-wrap` eyebrows and normalized `px-4 lg:px-6` CTA geometry across Card 1 and Card 2), replaced `/volver-a-ti/` `#paquetes` `por tiempo limitado*` sublines with qualitative `por cupos limitados` plus a pricing-agnostic inline availability-confirmation sentence in `#inscripcion`, and carried payment-gated Zoom access, group-class waiver parity, and dynamic browser timezone display into Milestone 2.
 
 
