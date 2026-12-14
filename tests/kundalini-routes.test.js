@@ -578,26 +578,55 @@ test('Issue #6 built routes, metadata, navigation state, and page contracts', as
   });
 
   await t.test(
-    '/kundalini/ Card 2 has non-interactive Próximamente badge and ungated WhatsApp interest link',
+    '/kundalini/ Card 2 renders active group classes without Próximamente pill and ungated WhatsApp inquiry link',
     () => {
       const html = readBuiltRoute('kundalini/index.html');
-      assert.match(html, /Próximamente/, 'Expected Próximamente badge on /kundalini/');
-
-      const interactiveWithBadge = [...html.matchAll(/<(a|button)\b[^>]*>[\s\S]*?<\/\1>/gi)].filter(
-        (match) => /Próximamente/i.test(match[0]),
+      const main = sectionById(html, 'main');
+      const articles = [...main.matchAll(/<article\b[^>]*>[\s\S]*?<\/article>/gi)].map(
+        (match) => match[0],
       );
       assert.equal(
-        interactiveWithBadge.length,
-        0,
-        'Próximamente badge must not be inside an <a> or <button>',
+        articles.length,
+        2,
+        'Expected exactly 2 <article> cards inside /kundalini/ main',
       );
 
-      const waLinks = anchorTags(html).filter((tag) =>
+      const card2 = articles.find((article) => article.includes('Clases grupales'));
+      assert.ok(card2, 'Expected Card 2 <article> for Clases grupales inside /kundalini/ main');
+
+      assert.doesNotMatch(card2, /Próximamente/i, 'Card 2 must not retain Próximamente copy');
+      assert.doesNotMatch(
+        card2,
+        /cuando\s+(?:se\s+)?abran/i,
+        'Card 2 must not retain waitlist phrasing',
+      );
+
+      const pillSpans = [...card2.matchAll(/<span\b[^>]*>/gi)].filter((match) =>
+        /\brounded-full\b/.test(attrValue(match[0], 'class') ?? ''),
+      );
+      assert.equal(pillSpans.length, 0, 'Card 2 must not render a replacement rounded-full pill');
+
+      const waLinks = anchorTags(card2).filter((tag) =>
         (attrValue(tag, 'href') ?? '').startsWith('https://wa.me/573215428972'),
       );
+      assert.equal(waLinks.length, 1, 'Expected exactly one WhatsApp inquiry link inside Card 2');
+
+      const cta = waLinks[0];
+      assert.equal(
+        attrValue(cta, 'data-disclaimer-gate'),
+        null,
+        'Card 2 WhatsApp link must remain ungated',
+      );
+      assert.equal(attrValue(cta, 'target'), '_blank');
+      const rel = new Set((attrValue(cta, 'rel') ?? '').split(/\s+/));
+      assert.ok(rel.has('noopener') && rel.has('noreferrer'));
+
+      const href = attrValue(cta, 'href') ?? '';
+      assert.equal(href.includes(' '), false, 'Card 2 WhatsApp href must not contain raw spaces');
+      const decodedText = new URL(href).searchParams.get('text') ?? '';
       assert.ok(
-        waLinks.some((tag) => attrValue(tag, 'data-disclaimer-gate') === null),
-        'Expected ungated WhatsApp interest link on /kundalini/',
+        decodedText.trim().length > 0,
+        'Card 2 WhatsApp href must include non-empty ?text=',
       );
     },
   );
