@@ -601,10 +601,18 @@ test('Issue #6 built routes, metadata, navigation state, and page contracts', as
         'Card 2 must not retain waitlist phrasing',
       );
 
-      const pillSpans = [...card2.matchAll(/<span\b[^>]*>/gi)].filter((match) =>
-        /\brounded-full\b/.test(attrValue(match[0], 'class') ?? ''),
+      // Why: prevents any tag (<span>, <div>, <a>, etc.) from reintroducing an eyebrow status pill without colliding with the rounded-full CTA at the bottom.
+      const headingIdx = card2.search(/<h2\b/i);
+      assert.notEqual(headingIdx, -1, 'Card 2 must contain an <h2> heading');
+      const card2BeforeHeading = card2.slice(0, headingIdx);
+      const pillTagsBeforeHeading = [
+        ...card2BeforeHeading.matchAll(/<[a-z][a-z0-9]*\b[^>]*>/gi),
+      ].filter((match) => /\brounded-full\b/.test(attrValue(match[0], 'class') ?? ''));
+      assert.equal(
+        pillTagsBeforeHeading.length,
+        0,
+        'Card 2 must not render a replacement rounded-full pill before <h2>',
       );
-      assert.equal(pillSpans.length, 0, 'Card 2 must not render a replacement rounded-full pill');
 
       const waLinks = anchorTags(card2).filter((tag) =>
         (attrValue(tag, 'href') ?? '').startsWith('https://wa.me/573215428972'),
@@ -628,6 +636,16 @@ test('Issue #6 built routes, metadata, navigation state, and page contracts', as
         decodedText.trim().length > 0,
         'Card 2 WhatsApp href must include non-empty ?text=',
       );
+      // Why: verifies approved CUJ 1 contract facts rather than volatile draft prose.
+      assert.match(decodedText, /Kundalini/i, 'Card 2 WhatsApp text must reference Kundalini');
+      assert.match(decodedText, /6:30/i, 'Card 2 WhatsApp text must reference 6:30 schedule');
+      assert.match(
+        decodedText,
+        /hora Colombia/i,
+        'Card 2 WhatsApp text must specify hora Colombia',
+      );
+      assert.match(decodedText, /Valledupar/i, 'Card 2 WhatsApp text must mention Valledupar');
+      assert.match(decodedText, /Zoom/i, 'Card 2 WhatsApp text must mention Zoom');
     },
   );
 

@@ -78,6 +78,11 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
           /por tiempo limitado/i,
           `${name} must not retain "por tiempo limitado" pricing copy`,
         );
+        assert.match(
+          card.inner,
+          /por cupos limitados/i,
+          `${name} must include qualitative "por cupos limitados" pricing copy`,
+        );
 
         const liveIdx = card.inner.indexOf('Sesiones en vivo');
         const practiceIdx = card.inner.indexOf('Práctica y seguimiento');
@@ -249,6 +254,32 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
           `${VOLVER_A_TI_PATH} must preserve heading "${headingPrefix}"`,
         );
       }
+    },
+  );
+
+  await t.test(
+    'Criterion 5: #inscripcion intro paragraph discloses limited-spot availability confirmation',
+    () => {
+      const inscripcionSection = volverSections.find((section) =>
+        /\bid=["']?inscripcion["']?/i.test(section),
+      );
+      assert.ok(inscripcionSection, 'Section #inscripcion must exist');
+
+      const introParagraphMatch = inscripcionSection.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i);
+      assert.ok(introParagraphMatch, 'Section #inscripcion must contain an intro <p>');
+
+      // Why: protects the Hero-jump availability disclosure without locking full prose.
+      const introText = introParagraphMatch[1];
+      assert.match(
+        introText,
+        /cupos limitados/i,
+        '#inscripcion intro <p> must disclose "cupos limitados"',
+      );
+      assert.match(
+        introText,
+        /disponibilidad/i,
+        '#inscripcion intro <p> must disclose "disponibilidad"',
+      );
     },
   );
 });
