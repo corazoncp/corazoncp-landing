@@ -12,10 +12,14 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: true,
-    // Why: Phase 1 has one HTML entrypoint; the other routes land with their files.
+    // Why: every HTML entrypoint must be registered so Vite builds all multi-page routes into dist/.
     rollupOptions: {
       input: {
         main: path.resolve(import.meta.dirname, 'index.html'),
+        kundalini: path.resolve(import.meta.dirname, 'kundalini/index.html'),
+        volverATi: path.resolve(import.meta.dirname, 'volver-a-ti/index.html'),
+        descargo: path.resolve(import.meta.dirname, 'descargo/index.html'),
+        notFound: path.resolve(import.meta.dirname, '404.html'),
       },
     },
   },

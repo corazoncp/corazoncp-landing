@@ -11,26 +11,72 @@ const indexHtml = fs.readFileSync(indexPath, 'utf-8');
 const cssPath = path.resolve('src/style.css');
 const styleCss = fs.readFileSync(cssPath, 'utf-8');
 
+/**
+ * Locate a service card by its <h3> heading and return its enclosing card <div>.
+ * Why: avoids coupling tests to HTML comments that minification may strip.
+ */
+function extractCardByHeading(html, headingText) {
+  const headingMatch = new RegExp(`<h3\\b[^>]*>[^<]*${headingText}[^<]*</h3>`, 'i').exec(html);
+  if (!headingMatch) {
+    return undefined;
+  }
+
+  let cardStart = -1;
+  for (const match of html.matchAll(/<div\b[^>]*class="[^"]*\brounded-2xl\b[^"]*"[^>]*>/gi)) {
+    if (match.index > headingMatch.index) {
+      break;
+    }
+    cardStart = match.index;
+  }
+  if (cardStart === -1) {
+    return undefined;
+  }
+
+  let depth = 0;
+  for (const tagMatch of html.matchAll(/<\/?div\b[^>]*>/gi)) {
+    if (tagMatch.index < cardStart) {
+      continue;
+    }
+    depth += tagMatch[0].startsWith('</') ? -1 : 1;
+    if (depth === 0) {
+      return html.slice(cardStart, tagMatch.index + tagMatch[0].length);
+    }
+  }
+  return undefined;
+}
+
 test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary Paths', async (t) => {
   await t.test(
-    'Criterion 1: Brand System Integrity (Google Fonts loaded, Tailwind @theme color tokens)',
+    'Criterion 1: Brand System Integrity (Self-hosted @font-face rules, Tailwind @theme color tokens)',
     () => {
-      // 1. Google Fonts loaded in index.html
-      assert.match(
+      // 1. Self-hosted @font-face rules in built CSS and zero Google Fonts links in index.html
+      // Why: Issue #12 replaces external Google Fonts <link> requests with self-hosted .woff2
+      // @font-face rules for WPO (eliminates render-blocking third-party DNS/TLS/CSS round-trips).
+      assert.doesNotMatch(
         indexHtml,
-        /fonts\.googleapis\.com\/css2\?[^"]*family=Playfair\+Display/i,
-        'index.html must load Playfair Display from Google Fonts',
+        /fonts\.googleapis\.com/i,
+        'dist/index.html must contain zero fonts.googleapis.com links',
       );
-      assert.match(
-        indexHtml,
-        /fonts\.googleapis\.com\/css2\?[^"]*family=Cormorant\+Garamond/i,
-        'index.html must load Cormorant Garamond from Google Fonts',
-      );
-      assert.match(
-        indexHtml,
-        /fonts\.googleapis\.com\/css2\?[^"]*family=Raleway/i,
-        'index.html must load Raleway from Google Fonts',
-      );
+
+      const assetsDir = path.resolve('dist/assets');
+      const cssFiles = fs.readdirSync(assetsDir).filter((file) => file.endsWith('.css'));
+      assert.ok(cssFiles.length > 0, 'dist/assets must contain at least one built CSS file');
+      const builtCss = cssFiles
+        .map((file) => fs.readFileSync(path.join(assetsDir, file), 'utf-8'))
+        .join('\n');
+      const fontFaceRules = builtCss.match(/@font-face\s*\{[^}]*\}/gi) ?? [];
+
+      for (const family of ['Playfair Display', 'Cormorant Garamond', 'Raleway']) {
+        const hasSelfHostedWoff2 = fontFaceRules.some(
+          (rule) =>
+            new RegExp(`font-family:\\s*["']?${family}["']?`, 'i').test(rule) &&
+            /url\(["']?[^"')]+?\.woff2["']?\)/i.test(rule),
+        );
+        assert.ok(
+          hasSelfHostedWoff2,
+          `built CSS must declare a self-hosted @font-face rule for ${family} pointing to a .woff2 file`,
+        );
+      }
 
       // 2. Custom color tokens in src/style.css @theme
       assert.match(
@@ -62,15 +108,16 @@ test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary 
   await t.test(
     'Criterion 2: Hero & Header Polish (contrast wash, clean subtitle hook, enlarged quote text-sm/md/lg)',
     () => {
-      // 1. Sticky Navigation Bar with translucent green tint wash
+      // 1. Sticky Navigation Bar with WCAG-legible ivory wash
+      // Why: Issue #11 replaces the low-contrast green tint wash with bg-ivory/95 for dark link legibility.
       const headerMatch = indexHtml.match(/<header[^>]*class="([^"]*)"/i);
       assert.ok(headerMatch, 'Header must exist with class attribute');
       const headerClasses = headerMatch[1];
       assert.match(headerClasses, /sticky/i, 'Header must be sticky');
       assert.match(
         headerClasses,
-        /(bg-sage\/\d+|bg-emerald\/\d+)/i,
-        'Header must use translucent green tint wash (bg-sage/* or bg-emerald/*)',
+        /bg-ivory\/95/i,
+        'Header must use WCAG-legible ivory wash (bg-ivory/95)',
       );
       assert.match(headerClasses, /backdrop-blur/i, 'Header must retain backdrop-blur');
       assert.match(headerClasses, /border-b/i, 'Header must have border-b');
@@ -200,13 +247,14 @@ test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary 
     );
   });
 
-  await t.test('Criterion 5: Contextual WhatsApp CTAs & Phone Invariant (5 cards + Hatha)', () => {
+  await t.test('Criterion 5: Contextual WhatsApp CTAs & Phone Invariant (4 cards + Hatha)', () => {
     const phone = '573215428972';
 
     // Find all WhatsApp links in the document
     const waLinks = [...indexHtml.matchAll(/href="(https:\/\/wa\.me\/[^"]+)"/gi)].map((m) => m[1]);
 
-    // Must have at least 8 WhatsApp links: floating, hero, 5 cards, hatha, contact
+    // Why: Card 2 now routes to /kundalini/, leaving 9 links (FAB, 2 hero, 4 cards,
+    // Hatha, contact); >= 8 keeps headroom for copy edits without masking a lost CTA.
     assert.ok(waLinks.length >= 8, `Expected at least 8 WhatsApp links, found ${waLinks.length}`);
 
     const uniqueMessages = new Set();
@@ -227,7 +275,7 @@ test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary 
       }
     }
 
-    // Check that 5 service cards and Hatha Yoga have unique messages
+    // Why: 7 distinct texts = hero sesiones, 4 non-Kundalini cards, Hatha, contact.
     assert.ok(
       uniqueMessages.size >= 7,
       `Expected at least 7 distinct contextual inquiry messages, found ${uniqueMessages.size}`,
@@ -244,6 +292,22 @@ test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary 
         `Found unauthorized phone number: ${match[0]} (only ${phone} allowed)`,
       );
     }
+  });
+
+  await t.test('Criterion 5b: Service Card 2 CTA routes in-tab to /kundalini/', () => {
+    const kundaliniCard = extractCardByHeading(
+      indexHtml,
+      'Clases de Kundalini Yoga y Acompañamientos',
+    );
+    assert.ok(kundaliniCard, 'Service Card 2 (Kundalini Yoga) must exist in built HTML');
+
+    const ctaTag = [...kundaliniCard.matchAll(/<a\b[^>]*>/gi)]
+      .map((match) => match[0])
+      .find((tag) => /\bhref="\/kundalini\/"/i.test(tag));
+    assert.ok(ctaTag, 'Service Card 2 must have a CTA with href="/kundalini/"');
+    // Why: same-site navigation must stay in the current tab; target/rel are external-link only.
+    assert.doesNotMatch(ctaTag, /\btarget=/i, 'Card 2 CTA must not open a new tab');
+    assert.doesNotMatch(ctaTag, /\brel=/i, 'Card 2 CTA must not carry a rel attribute');
   });
 
   await t.test(
