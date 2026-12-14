@@ -73,6 +73,11 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
       for (const { name, card, price } of expectedCards) {
         assert.ok(card.inner.includes(price), `${name} must preserve pricing "${price}"`);
         assert.ok(card.inner.includes('BONUS:'), `${name} must preserve "BONUS:" block`);
+        assert.doesNotMatch(
+          card.inner,
+          /por tiempo limitado/i,
+          `${name} must not retain "por tiempo limitado" pricing copy`,
+        );
 
         const liveIdx = card.inner.indexOf('Sesiones en vivo');
         const practiceIdx = card.inner.indexOf('Práctica y seguimiento');
