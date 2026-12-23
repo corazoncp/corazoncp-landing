@@ -72,7 +72,15 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
 
       for (const { name, card, price } of expectedCards) {
         assert.ok(card.inner.includes(price), `${name} must preserve pricing "${price}"`);
-        assert.ok(card.inner.includes('BONUS:'), `${name} must preserve "BONUS:" block`);
+        assert.ok(
+          card.inner.includes('Obsequios incluidos'),
+          `${name} must display "Obsequios incluidos" summary strip`,
+        );
+        assert.ok(
+          card.inner.includes('href="#obsequios"'),
+          `${name} must link to the shared "#obsequios" shelf`,
+        );
+        assert.doesNotMatch(card.inner, /\bBONUS:/i, `${name} must not retain raw "BONUS:" label`);
         assert.doesNotMatch(
           card.inner,
           /por tiempo limitado/i,
@@ -96,6 +104,35 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
           `${name} must place "Sesiones en vivo" before "Práctica y seguimiento"`,
         );
       }
+
+      const obsequiosMatch = paquetesSection.match(
+        /<div\b[^>]*\bid=["']?obsequios["']?[^>]*>([\s\S]*?)<\/ul>/i,
+      );
+      assert.ok(obsequiosMatch, '#paquetes must contain the shared #obsequios shelf');
+      const shelfItems = [...obsequiosMatch[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
+        (m) => m[1],
+      );
+      assert.equal(shelfItems.length, 3, '#obsequios shelf must list exactly 3 bonus items');
+      assert.ok(
+        shelfItems[0].includes('Clase grabada de Kundalini Yoga') &&
+          shelfItems[0].includes('Programas 1 y 2'),
+        'Shelf item 1 must describe the recorded class for Programas 1 y 2',
+      );
+      assert.ok(
+        shelfItems[1].includes('Fundamentos yóguicos de estilo de vida') &&
+          shelfItems[1].includes('Programas 1 y 2'),
+        'Shelf item 2 must describe the lifestyle video for Programas 1 y 2',
+      );
+      assert.ok(
+        shelfItems[2].includes('Diario de práctica y reflexión') &&
+          shelfItems[2].includes('Solo Programa 2'),
+        'Shelf item 3 must describe Diario de práctica y reflexión as Solo Programa 2',
+      );
+      assert.doesNotMatch(
+        obsequiosMatch[1],
+        /\bBONUS:/i,
+        '#obsequios shelf must not retain raw "BONUS:" label',
+      );
     },
   );
 
