@@ -104,35 +104,6 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
           `${name} must place "Sesiones en vivo" before "Práctica y seguimiento"`,
         );
       }
-
-      const obsequiosMatch = paquetesSection.match(
-        /<div\b[^>]*\bid=["']?obsequios["']?[^>]*>([\s\S]*?)<\/ul>/i,
-      );
-      assert.ok(obsequiosMatch, '#paquetes must contain the shared #obsequios shelf');
-      const shelfItems = [...obsequiosMatch[1].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map(
-        (m) => m[1],
-      );
-      assert.equal(shelfItems.length, 3, '#obsequios shelf must list exactly 3 bonus items');
-      assert.ok(
-        shelfItems[0].includes('Clase grabada de Kundalini Yoga') &&
-          shelfItems[0].includes('Programas 1 y 2'),
-        'Shelf item 1 must describe the recorded class for Programas 1 y 2',
-      );
-      assert.ok(
-        shelfItems[1].includes('Fundamentos yóguicos de estilo de vida') &&
-          shelfItems[1].includes('Programas 1 y 2'),
-        'Shelf item 2 must describe the lifestyle video for Programas 1 y 2',
-      );
-      assert.ok(
-        shelfItems[2].includes('Diario de práctica y reflexión') &&
-          shelfItems[2].includes('Solo Programa 2'),
-        'Shelf item 3 must describe Diario de práctica y reflexión as Solo Programa 2',
-      );
-      assert.doesNotMatch(
-        obsequiosMatch[1],
-        /\bBONUS:/i,
-        '#obsequios shelf must not retain raw "BONUS:" label',
-      );
     },
   );
 
@@ -317,6 +288,63 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
         /disponibilidad/i,
         '#inscripcion intro <p> must disclose "disponibilidad"',
       );
+    },
+  );
+
+  await t.test(
+    'Criterion 6: #obsequios shelf deduplicates 3 bonus items with package eligibility',
+    () => {
+      const paquetesSection = volverSections.find((section) =>
+        /\bid=["']?paquetes["']?/i.test(section),
+      );
+      assert.ok(paquetesSection, 'Section #paquetes must exist');
+
+      const obsequiosOpenMatch = paquetesSection.match(
+        /<div\b[^>]*\bid=(?:"obsequios"|'obsequios'|obsequios(?=[\s>]))[^>]*>/i,
+      );
+      assert.ok(obsequiosOpenMatch, '#paquetes must contain the shared #obsequios shelf');
+      const obsequiosContainer = paquetesSection.slice(obsequiosOpenMatch.index);
+
+      assert.doesNotMatch(
+        obsequiosContainer,
+        /\bBONUS:/i,
+        '#obsequios container must not retain raw "BONUS:" label',
+      );
+
+      const shelfUlMatch = obsequiosContainer.match(/<ul\b[^>]*>([\s\S]*?)<\/ul>/i);
+      assert.ok(shelfUlMatch, '#obsequios container must contain a <ul> shelf');
+
+      const shelfItems = [...shelfUlMatch[1].matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].map(
+        (m) => ({
+          attrs: m[1],
+          inner: m[2],
+        }),
+      );
+      assert.equal(shelfItems.length, 3, '#obsequios shelf must list exactly 3 bonus items');
+      assert.ok(
+        shelfItems[0].inner.includes('Clase grabada de Kundalini Yoga') &&
+          shelfItems[0].inner.includes('Programas 1 y 2'),
+        'Shelf item 1 must describe the recorded class for Programas 1 y 2',
+      );
+      assert.ok(
+        shelfItems[1].inner.includes('Fundamentos yóguicos de estilo de vida') &&
+          shelfItems[1].inner.includes('Programas 1 y 2'),
+        'Shelf item 2 must describe the lifestyle video for Programas 1 y 2',
+      );
+      assert.ok(
+        shelfItems[2].inner.includes('Diario de práctica y reflexión') &&
+          shelfItems[2].inner.includes('Solo Programa 2'),
+        'Shelf item 3 must describe Diario de práctica y reflexión as Solo Programa 2',
+      );
+
+      // Why: bg-white/80 keeps the text-gold on bg-gold/10 pill at >= 4.5:1 AA contrast (CR-07).
+      for (const [idx, item] of [shelfItems[0], shelfItems[1]].entries()) {
+        const itemClasses = getAttr(`<li ${item.attrs}>`, 'class').split(/\s+/);
+        assert.ok(
+          itemClasses.includes('bg-white/80'),
+          `Shelf item ${idx + 1} must use bg-white/80 for AA pill contrast, got "${itemClasses.join(' ')}"`,
+        );
+      }
     },
   );
 });
