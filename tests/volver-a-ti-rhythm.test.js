@@ -26,16 +26,41 @@ function getAttr(tagHtml, attrName) {
   return match ? match[1] : '';
 }
 
-test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA balance', async (t) => {
+test('Issues #13 & #21 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA balance', async (t) => {
   const html = readVolverATiHtml();
   const mainHtml = extractMain(html);
   const sections = extractSections(mainHtml);
 
   await t.test(
-    'Criterion 1: Hero image uses asymmetric organic rounding and appears before prose in DOM with md:order- desktop swap',
+    'Criterion 1: Hero image uses asymmetric organic rounding, tightened top padding, balanced subheading, 2-paragraph prose, paired CTAs, and DOM-first image with md:order- swap',
     () => {
       const heroSection = sections.find((section) => section.includes('volver-a-ti-hero.webp'));
       assert.ok(heroSection, 'Hero <section> containing volver-a-ti-hero.webp must exist');
+
+      const heroOpenTagMatch = heroSection.match(/^<section\b[^>]*>/i);
+      assert.ok(heroOpenTagMatch, 'Hero <section> opening tag must be readable');
+      const heroSectionClass = getAttr(heroOpenTagMatch[0], 'class');
+      const heroSectionTokens = heroSectionClass.split(/\s+/);
+      // Why: tighter top padding pulls the headline, subheading, and portrait above the fold.
+      assert.ok(
+        heroSectionTokens.includes('pt-8'),
+        `Hero <section> must use tightened top padding "pt-8", got "${heroSectionClass}"`,
+      );
+      assert.ok(
+        heroSectionTokens.includes('md:pt-10') || heroSectionTokens.includes('md:pt-12'),
+        `Hero <section> must use "md:pt-10" or "md:pt-12", got "${heroSectionClass}"`,
+      );
+      assert.ok(
+        !heroSectionTokens.includes('py-12') && !heroSectionTokens.includes('md:py-20'),
+        `Hero <section> must not use py-12 or md:py-20, got "${heroSectionClass}"`,
+      );
+
+      // Why: explicit <br> prevents "Yoga" from wrapping as an orphan word on the subheading.
+      assert.match(
+        heroSection,
+        /<p\b[^>]*>[\s\S]*?Acompañamiento personalizado\s*<br\b[^>]*>\s*a través del Kundalini Yoga[\s\S]*?<\/p>/i,
+        'Hero subheading must break via <br> between "Acompañamiento personalizado" and "a través del Kundalini Yoga"',
+      );
 
       // Why: asymmetric organic corners soften the portrait frame without looking like a generic rounded card.
       const imgWrapperMatch = heroSection.match(
@@ -83,11 +108,79 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
         /\bmd:order-(?:1|first)\b/,
         `Second DOM hero column (prose) must use md:order-1/first for desktop left placement, got "${secondColClass}"`,
       );
+
+      // Why: trimming the hero prose to 2 concise paragraphs keeps the primary CTAs visible without scrolling.
+      const proseContainerOpenIdx = heroSection.lastIndexOf('<div', prosePos);
+      const proseContainerCloseIdx = heroSection.indexOf('</div>', prosePos);
+      assert.ok(
+        proseContainerOpenIdx !== -1 && proseContainerCloseIdx !== -1,
+        'Hero prose container wrapping "A veces sabemos" must exist',
+      );
+      const proseContainerHtml = heroSection.slice(proseContainerOpenIdx, proseContainerCloseIdx);
+      const proseParagraphs = [...proseContainerHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)].map(
+        (m) => m[1],
+      );
+      assert.equal(
+        proseParagraphs.length,
+        2,
+        `Hero prose container above CTAs must hold exactly 2 <p> elements, found ${proseParagraphs.length}`,
+      );
+      assert.ok(
+        proseParagraphs[0].includes('A veces sabemos'),
+        'First hero prose <p> must contain "A veces sabemos"',
+      );
+      assert.ok(
+        proseParagraphs[1].includes('Puede ser una sensación'),
+        'Second hero prose <p> must contain "Puede ser una sensación"',
+      );
+
+      // Slice after the prose container and before #camino so only the Hero CTAs are inspected.
+      const caminoIdx = heroSection.search(/\bid=["']?camino["']?/i);
+      const heroCtaArea = heroSection.slice(
+        proseContainerCloseIdx,
+        caminoIdx !== -1 ? caminoIdx : heroSection.length,
+      );
+      const heroLinks = [...heroCtaArea.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map((m) => ({
+        href: getAttr(`<a ${m[1]}>`, 'href'),
+        cls: getAttr(`<a ${m[1]}>`, 'class'),
+        text: m[2]
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim(),
+      }));
+      assert.ok(
+        heroLinks.length >= 2,
+        `Hero must render primary and secondary CTAs, found ${heroLinks.length}`,
+      );
+      assert.equal(
+        heroLinks[0].href,
+        '#paquetes',
+        `Primary Hero CTA must target "#paquetes", got "${heroLinks[0].href}"`,
+      );
+      assert.ok(
+        heroLinks[0].text.includes('Ver programas'),
+        `Primary Hero CTA must display "Ver programas", got "${heroLinks[0].text}"`,
+      );
+      assert.equal(
+        heroLinks[1].href,
+        '#camino',
+        `Secondary Hero CTA must target "#camino", got "${heroLinks[1].href}"`,
+      );
+      assert.ok(
+        heroLinks[1].text.includes('Quiero saber más'),
+        `Secondary Hero CTA must display "Quiero saber más", got "${heroLinks[1].text}"`,
+      );
+      // Why: gold border visually links the secondary CTA to the editorial accent palette.
+      assert.match(
+        heroLinks[1].cls,
+        /\bborder-(?:gold(?:\/\d+)?|\[#7d5d28\](?:\/\d+)?)\b/,
+        `Secondary Hero CTA must use gold border (border-[#7d5d28] or border-gold), got "${heroLinks[1].cls}"`,
+      );
     },
   );
 
   await t.test(
-    'Criterion 2: Philosophy pull-quote removes white bordered card, centers in max-w-2xl, and styles closing line with italic + gold border-y',
+    'Criterion 2: #camino removes white bordered card, exposes anchor + scroll margin, holds moved intro paragraphs in order with justified desktop prose, and styles closing line with italic + gold border-y',
     () => {
       const targetHeading = 'Un camino que se construye desde tu propia experiencia';
       const philosophyIdx = mainHtml.indexOf(targetHeading);
@@ -108,10 +201,24 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
       );
       assert.ok(containerMatch, 'Could not locate container(s) wrapping the philosophy heading');
 
-      const outerClasses = getAttr(`<div ${containerMatch[1]}>`, 'class');
-      const innerClasses = containerMatch[2] ? getAttr(`<div ${containerMatch[2]}>`, 'class') : '';
+      const outerTag = `<div ${containerMatch[1]}>`;
+      const innerTag = containerMatch[2] ? `<div ${containerMatch[2]}>` : '';
+      const outerClasses = getAttr(outerTag, 'class');
+      const innerClasses = innerTag ? getAttr(innerTag, 'class') : '';
       const combinedClasses = `${outerClasses} ${innerClasses}`;
 
+      const caminoId = getAttr(outerTag, 'id') || (innerTag ? getAttr(innerTag, 'id') : '');
+      assert.equal(
+        caminoId,
+        'camino',
+        `Philosophy block must have id="camino" as target for the hero secondary CTA, got "${caminoId}"`,
+      );
+      // Why: scroll-mt-24 clears the sticky navigation bar when jumping to #camino.
+      assert.match(
+        combinedClasses,
+        /\bscroll-mt-24\b/,
+        `#camino block must include scroll-mt-24, got "${combinedClasses}"`,
+      );
       assert.match(
         combinedClasses,
         /\bmax-w-2xl\b/,
@@ -127,6 +234,42 @@ test('Issue #13 Acceptance Criteria: Volver a ti visual rhythm, layout, and CTA 
         /\bborder-sage\/30\b/,
         'Philosophy block must not be wrapped in a border-sage/30 card',
       );
+
+      const proseWrapperMatch = philosophyChunk.match(/<\/h2>\s*<div\b([^>]*)>([\s\S]*?)<\/div>/i);
+      assert.ok(proseWrapperMatch, '#camino must contain a prose wrapper <div> after its heading');
+      const proseWrapperClass = getAttr(`<div ${proseWrapperMatch[1]}>`, 'class');
+      const proseWrapperTokens = proseWrapperClass.split(/\s+/);
+      // Why: left alignment avoids awkward rivers on mobile while md:text-justify + text-pretty balance wider lines.
+      for (const cls of ['text-left', 'text-pretty', 'md:text-justify']) {
+        assert.ok(
+          proseWrapperTokens.includes(cls),
+          `#camino prose wrapper must include "${cls}", got "${proseWrapperClass}"`,
+        );
+      }
+
+      const proseWrapperBody = proseWrapperMatch[2];
+      const anchorPhrase = 'Cada acompañamiento comienza escuchando tu historia';
+      const anchorPos = proseWrapperBody.indexOf(anchorPhrase);
+      assert.ok(anchorPos !== -1, `#camino prose wrapper must contain "${anchorPhrase}"`);
+      const movedParagraphs = [
+        'Volver a ti es un espacio individual',
+        'A través de la práctica física',
+        'No se trata de exigirte más',
+      ];
+      let prevPos = -1;
+      for (const snippet of movedParagraphs) {
+        const pos = proseWrapperBody.indexOf(snippet);
+        assert.ok(
+          pos !== -1,
+          `#camino prose wrapper must contain moved intro paragraph "${snippet}"`,
+        );
+        assert.ok(pos > prevPos, `#camino moved paragraph "${snippet}" must stay in DOM order`);
+        assert.ok(
+          pos < anchorPos,
+          `#camino moved paragraph "${snippet}" must appear BEFORE "${anchorPhrase}"`,
+        );
+        prevPos = pos;
+      }
 
       const closingQuoteMatch = philosophyChunk.match(
         /<(blockquote|p)\b([^>]*)>[\s\S]*?Tu práctica será el espacio\.\s*Tu experiencia, la maestra\.\s*Y el compromiso contigo, el camino\.[\s\S]*?<\/\1>/i,
