@@ -571,5 +571,82 @@ test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary 
       !filosofiaSection.includes('Anahata Chakra'),
       'Filosofía eyebrow must not contain "Anahata Chakra"',
     );
+
+    // Why: text-gold on bg-forest measures only 2.38:1 (WCAG AA fail); the eyebrow must use
+    // a high-contrast light token (text-[#d9ba7b] or text-ivory/*).
+    const filosofiaEyebrowTag = filosofiaSection.match(
+      /<span\b[^>]*>[^<]*El Corazón como Portal · Conecta con tu guía interno[^<]*<\/span>/i,
+    )?.[0];
+    assert.ok(filosofiaEyebrowTag, 'Filosofía eyebrow <span> must exist');
+    const filosofiaEyebrowClasses = (filosofiaEyebrowTag.match(/\bclass="([^"]*)"/i)?.[1] ?? '')
+      .split(/\s+/)
+      .filter(Boolean);
+    assert.ok(
+      !filosofiaEyebrowClasses.includes('text-gold'),
+      'Filosofía eyebrow <span> must not use low-contrast text-gold on bg-forest',
+    );
+    assert.ok(
+      filosofiaEyebrowClasses.some(
+        (cls) => cls === 'text-[#d9ba7b]' || /^text-ivory(?:\/\d+)?$/.test(cls),
+      ),
+      'Filosofía eyebrow <span> must use high-contrast text-[#d9ba7b] or text-ivory/*',
+    );
+  });
+
+  await t.test('Criterion 10: Static Contacto Directory & Simple Icons QA', () => {
+    const contactoSection = indexHtml.match(/<section id="contacto"[\s\S]*?<\/section>/)?.[0];
+    assert.ok(contactoSection, 'Section #contacto must exist in dist/index.html');
+
+    for (const emoji of ['📍', '📱', '✉️', '🌿']) {
+      assert.ok(
+        !contactoSection.includes(emoji),
+        `Section #contacto must not contain raw directory emoji "${emoji}"`,
+      );
+    }
+
+    // Why: text-forest/60 measures 3.95:1 against light surfaces (fails WCAG AA normal text).
+    const contactoClassTokens = [...contactoSection.matchAll(/\bclass="([^"]*)"/gi)].flatMap((m) =>
+      m[1].split(/\s+/).filter(Boolean),
+    );
+    assert.ok(
+      !contactoClassTokens.includes('text-forest/60'),
+      'Section #contacto must not use low-contrast text-forest/60',
+    );
+
+    // Why: Issue #1 ships a 100% static contact directory; the Telegram Contact Bot backend
+    // and interactive form endpoint (functions/api/contact.ts) are deferred out of this slice.
+    assert.doesNotMatch(
+      contactoSection,
+      /<form\b/i,
+      'Section #contacto must contain zero <form> tags',
+    );
+    const contactFunctionPath = path.resolve('functions/api/contact.ts');
+    assert.ok(
+      !fs.existsSync(contactFunctionPath),
+      'functions/api/contact.ts must not exist on disk (100% static invariant)',
+    );
+
+    const contactoSvgTags = [...contactoSection.matchAll(/<svg\b[^>]*>/gi)].map((m) => m[0]);
+    assert.ok(
+      contactoSvgTags.length >= 7,
+      `Section #contacto must contain at least 7 inline <svg> icons (Google Maps, WhatsApp, Gmail, Facebook, Instagram, YouTube, X), found ${contactoSvgTags.length}`,
+    );
+    for (const [index, svgTag] of contactoSvgTags.entries()) {
+      assert.match(
+        svgTag,
+        /\bviewBox="0 0 24 24"/,
+        `Section #contacto <svg> #${index + 1} must have viewBox="0 0 24 24"`,
+      );
+      assert.match(
+        svgTag,
+        /\bfill="currentColor"/,
+        `Section #contacto <svg> #${index + 1} must have fill="currentColor"`,
+      );
+      assert.match(
+        svgTag,
+        /\baria-hidden="true"/,
+        `Section #contacto <svg> #${index + 1} must have aria-hidden="true"`,
+      );
+    }
   });
 });
