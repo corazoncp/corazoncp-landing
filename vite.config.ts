@@ -17,6 +17,7 @@ export default defineConfig({
       input: {
         main: path.resolve(import.meta.dirname, 'index.html'),
         kundalini: path.resolve(import.meta.dirname, 'kundalini/index.html'),
+        clasesGrupales: path.resolve(import.meta.dirname, 'clases-grupales/index.html'),
         volverATi: path.resolve(import.meta.dirname, 'volver-a-ti/index.html'),
         descargo: path.resolve(import.meta.dirname, 'descargo/index.html'),
         notFound: path.resolve(import.meta.dirname, '404.html'),
