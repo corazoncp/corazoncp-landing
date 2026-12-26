@@ -292,7 +292,7 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
   );
 
   await t.test(
-    'Criterion 6: #obsequios shelf deduplicates 3 bonus items with package eligibility',
+    'Criterion 6: #obsequios shelf tightens top spacing, uses tinted high-contrast container, deduplicates 3 bonus items, and hardens card/badge contrast',
     () => {
       const paquetesSection = volverSections.find((section) =>
         /\bid=["']?paquetes["']?/i.test(section),
@@ -303,6 +303,38 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
         /<div\b[^>]*\bid=(?:"obsequios"|'obsequios'|obsequios(?=[\s>]))[^>]*>/i,
       );
       assert.ok(obsequiosOpenMatch, '#paquetes must contain the shared #obsequios shelf');
+      const obsequiosClasses = getAttr(obsequiosOpenMatch[0], 'class').split(/\s+/).filter(Boolean);
+
+      // Why: tighter top spacing keeps the bonus shelf visually connected to the pricing cards above it.
+      assert.ok(
+        obsequiosClasses.includes('mt-8') || obsequiosClasses.includes('mt-6'),
+        `#obsequios must tighten top margin with mt-8 or mt-6, got "${obsequiosClasses.join(' ')}"`,
+      );
+      assert.ok(
+        !obsequiosClasses.includes('mt-14') && !obsequiosClasses.includes('pt-12'),
+        `#obsequios must not retain loose mt-14 or pt-12 spacing, got "${obsequiosClasses.join(' ')}"`,
+      );
+
+      // Why: a tinted, thicker-bordered container separates the shared bonus shelf from the ivory page canvas.
+      assert.ok(
+        obsequiosClasses.includes('rounded-3xl'),
+        `#obsequios wrapper must include rounded-3xl, got "${obsequiosClasses.join(' ')}"`,
+      );
+      assert.ok(
+        obsequiosClasses.includes('border-2'),
+        `#obsequios wrapper must include border-2, got "${obsequiosClasses.join(' ')}"`,
+      );
+      assert.ok(
+        obsequiosClasses.some((cls) =>
+          /^border-(?:gold|emerald|\[#7d5d28\])(?:\/[\d.[\]]+)?$/.test(cls),
+        ),
+        `#obsequios wrapper must include a gold or emerald accent border token, got "${obsequiosClasses.join(' ')}"`,
+      );
+      assert.ok(
+        obsequiosClasses.some((cls) => /^bg-emerald\/(?:\d+|\[\d*\.?\d+\])$/.test(cls)),
+        `#obsequios wrapper must include a bg-emerald/ tint token, got "${obsequiosClasses.join(' ')}"`,
+      );
+
       const obsequiosContainer = paquetesSection.slice(obsequiosOpenMatch.index);
 
       assert.doesNotMatch(
@@ -337,14 +369,46 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
         'Shelf item 3 must describe Diario de práctica y reflexión as Solo Programa 2',
       );
 
-      // Why: bg-white/80 keeps the text-gold on bg-gold/10 pill at >= 4.5:1 AA contrast (CR-07).
+      // Why: opaque bg-white keeps the text-gold pill at >= 4.5:1 AA contrast over the tinted shelf background.
       for (const [idx, item] of [shelfItems[0], shelfItems[1]].entries()) {
-        const itemClasses = getAttr(`<li ${item.attrs}>`, 'class').split(/\s+/);
+        const itemClasses = getAttr(`<li ${item.attrs}>`, 'class').split(/\s+/).filter(Boolean);
         assert.ok(
-          itemClasses.includes('bg-white/80'),
-          `Shelf item ${idx + 1} must use bg-white/80 for AA pill contrast, got "${itemClasses.join(' ')}"`,
+          itemClasses.includes('bg-white') && !itemClasses.includes('bg-white/80'),
+          `Shelf item ${idx + 1} must use opaque bg-white (not bg-white/80) for AA pill contrast, got "${itemClasses.join(' ')}"`,
+        );
+        assert.ok(
+          itemClasses.includes('border-2'),
+          `Shelf item ${idx + 1} must use border-2 for crisp card contrast, got "${itemClasses.join(' ')}"`,
         );
       }
+
+      // Why: Programa 2's exclusive gift stands out with a solid emerald/ivory pill and crisp emerald border.
+      const item3Classes = getAttr(`<li ${shelfItems[2].attrs}>`, 'class')
+        .split(/\s+/)
+        .filter(Boolean);
+      assert.ok(
+        item3Classes.includes('bg-white'),
+        `Shelf item 3 must use bg-white, got "${item3Classes.join(' ')}"`,
+      );
+      assert.ok(
+        item3Classes.includes('border-2'),
+        `Shelf item 3 must use border-2, got "${item3Classes.join(' ')}"`,
+      );
+      assert.ok(
+        item3Classes.includes('border-emerald/60'),
+        `Shelf item 3 must use border-emerald/60, got "${item3Classes.join(' ')}"`,
+      );
+      const item3PillMatch = shelfItems[2].inner.match(
+        /<span\b([^>]*)>[^<]*Solo Programa 2[^<]*<\/span>/i,
+      );
+      assert.ok(item3PillMatch, 'Shelf item 3 must render a <span> pill badge for Solo Programa 2');
+      const item3PillClasses = getAttr(`<span ${item3PillMatch[1]}>`, 'class')
+        .split(/\s+/)
+        .filter(Boolean);
+      assert.ok(
+        item3PillClasses.includes('bg-emerald') && item3PillClasses.includes('text-ivory'),
+        `Shelf item 3 pill badge must use solid bg-emerald + text-ivory, got "${item3PillClasses.join(' ')}"`,
+      );
     },
   );
 });
