@@ -190,6 +190,15 @@ test('Issue #22 built /clases-grupales/ page contracts', async (t) => {
         assert.match(precios, tierPattern, `Expected data-checkout-tier="${tier}" inside #precios`);
       }
 
+      // Why: text-gold over bg-gold/10 drops below >= 4.5:1 WCAG 2.1 AA contrast (CR-01).
+      const pillMatch = precios.match(/<span\b([^>]*)>[^<]*Acceso preferencial[^<]*<\/span>/i);
+      assert.ok(pillMatch, 'Expected "Acceso preferencial" <span> pill inside #precios');
+      const pillClasses = classTokens(`<span${pillMatch[1]}>`);
+      assert.ok(
+        pillClasses.has('bg-white') && !pillClasses.has('bg-gold/10'),
+        'Expected "Acceso preferencial" pill to use bg-white instead of bg-gold/10',
+      );
+
       const checkoutHookTags =
         precios.match(/<[^>]*\bdata-checkout-hook(?:="[^"]*")?[^>]*>/gi) ?? [];
       assert.ok(
