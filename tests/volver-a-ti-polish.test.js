@@ -174,17 +174,34 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
   );
 
   await t.test(
-    'Criterion 3: "Sobre la instructora" renders arched azu-hero.jpg (529x530, lazy) and 3 credential badges',
+    'Criterion 3: "Sobre la instructora" renders arched vertical seva-surpreet-turban.webp (<=150 KB, lazy), Dec 24 bio without "facilito", justified prose, and updated badges',
     () => {
       const bioSection = volverSections.find((section) => section.includes('Sobre la instructora'));
       assert.ok(bioSection, 'Section "Sobre la instructora" must exist');
 
-      const imgMatch = bioSection.match(/<img\b[^>]*src="\/img\/azu-hero\.jpg"[^>]*>/i);
-      assert.ok(imgMatch, 'Bio section must render <img src="/img/azu-hero.jpg">');
+      assert.ok(
+        !bioSection.includes('azu-hero.jpg'),
+        'Bio section must replace azu-hero.jpg with seva-surpreet-turban.webp',
+      );
+      const imgMatch = bioSection.match(
+        /<img\b[^>]*src="\/img\/seva-surpreet-turban\.webp"[^>]*>/i,
+      );
+      assert.ok(imgMatch, 'Bio section must render <img src="/img/seva-surpreet-turban.webp">');
       const imgTag = imgMatch[0];
 
-      assert.equal(getAttr(imgTag, 'width'), '529', 'Instructor bio image must have width="529"');
-      assert.equal(getAttr(imgTag, 'height'), '530', 'Instructor bio image must have height="530"');
+      const widthAttr = getAttr(imgTag, 'width');
+      const heightAttr = getAttr(imgTag, 'height');
+      assert.match(widthAttr, /^\d+$/, `Instructor bio width must be numeric, got "${widthAttr}"`);
+      assert.match(
+        heightAttr,
+        /^\d+$/,
+        `Instructor bio height must be numeric, got "${heightAttr}"`,
+      );
+      // Why: portrait framing uses a vertical arch; height > width avoids cropping the turban or distorting aspect ratio.
+      assert.ok(
+        Number(heightAttr) > Number(widthAttr),
+        `Instructor bio image must be vertical (height > width), got ${widthAttr}x${heightAttr}`,
+      );
       assert.equal(
         getAttr(imgTag, 'loading'),
         'lazy',
@@ -192,22 +209,64 @@ test('Issue #15 Acceptance Criteria: Volver a ti pricing comparison, contraindic
       );
 
       // Why: arched rounding (rounded-t-full or rounded-t-[...]) may sit on the <img> or its immediate wrapper <div>.
-      const imgClass = getAttr(imgTag, 'class');
+      const imgClasses = getAttr(imgTag, 'class').split(/\s+/).filter(Boolean);
       const wrapperMatch = bioSection.match(
-        /<div\b([^>]*)>\s*<img\b[^>]*src="\/img\/azu-hero\.jpg"[^>]*>/i,
+        /<div\b([^>]*)>\s*<img\b[^>]*src="\/img\/seva-surpreet-turban\.webp"[^>]*>/i,
       );
-      const wrapperClass = wrapperMatch ? getAttr(`<div ${wrapperMatch[1]}>`, 'class') : '';
-      assert.match(
-        `${imgClass} ${wrapperClass}`,
-        /\brounded-t-(?:full|\[[^\]]+\])\b/,
-        `Instructor bio portrait must use arched rounding (rounded-t-full or rounded-t-[...]), got img="${imgClass}" wrapper="${wrapperClass}"`,
+      const wrapperClasses = wrapperMatch
+        ? getAttr(`<div ${wrapperMatch[1]}>`, 'class').split(/\s+/).filter(Boolean)
+        : [];
+      assert.ok(
+        [...imgClasses, ...wrapperClasses].some((cls) =>
+          /^rounded-t-(?:full|\[[^\]]+\])$/.test(cls),
+        ),
+        `Instructor bio portrait must use arched rounding (rounded-t-full or rounded-t-[...]), got img="${imgClasses.join(' ')}" wrapper="${wrapperClasses.join(' ')}"`,
+      );
+      assert.ok(
+        imgClasses.includes('aspect-[3/4]') || imgClasses.includes('aspect-[2/3]'),
+        `Instructor bio <img> must use vertical aspect class (aspect-[3/4] or aspect-[2/3]), got "${imgClasses.join(' ')}"`,
       );
 
-      for (const badge of [
-        '200h RYT · Yoga Alliance',
-        'KRI · Escuela Narayan',
-        'Terapia de Oida',
+      // Why: 150 KB cap protects mobile LCP/bandwidth for the below-the-fold portrait asset.
+      const assetPath = path.resolve('public/img/seva-surpreet-turban.webp');
+      assert.ok(fs.existsSync(assetPath), 'public/img/seva-surpreet-turban.webp must exist');
+      const assetBytes = fs.statSync(assetPath).size;
+      assert.ok(
+        assetBytes <= 150 * 1024,
+        `public/img/seva-surpreet-turban.webp must be <= 150 KB (153600 bytes), got ${assetBytes} bytes`,
+      );
+
+      for (const phrase of [
+        'profesora registrada de Yoga Integral (RYT 200, Yoga Alliance)',
+        'enfoque Oida de Vindra’s Academy of India',
+        'También ofrezco sesiones presenciales de bienestar y relajación mediante Barras de Access®',
       ]) {
+        assert.ok(
+          bioSection.includes(phrase),
+          `Instructor bio must include approved Dec 24 phrase: "${phrase}"`,
+        );
+      }
+
+      // Why: Access Bars Practitioner (BP) trademark rules forbid claiming "facilito" (generic "Tu Facilitadora" eyebrow is unaffected).
+      assert.doesNotMatch(
+        bioSection,
+        /facilito/i,
+        'Instructor bio must not contain "facilito" (Access Bars® BP trademark rule)',
+      );
+
+      const proseWrapperMatch = bioSection.match(/<\/h2>\s*<div\b([^>]*)>/i);
+      assert.ok(proseWrapperMatch, 'Bio section must wrap prose in a <div> after <h2>');
+      const proseClasses = getAttr(`<div ${proseWrapperMatch[1]}>`, 'class')
+        .split(/\s+/)
+        .filter(Boolean);
+      for (const cls of ['text-left', 'text-pretty', 'md:text-justify']) {
+        assert.ok(
+          proseClasses.includes(cls),
+          `Bio prose wrapper must include "${cls}", got "${proseClasses.join(' ')}"`,
+        );
+      }
+
+      for (const badge of ['200h RYT · Yoga Alliance', 'KRI · Escuela Narayan', 'Enfoque Oida']) {
         assert.ok(
           bioSection.includes(badge),
           `Instructor bio must render credential badge "${badge}"`,
