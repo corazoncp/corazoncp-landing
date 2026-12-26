@@ -171,9 +171,11 @@ test('Issues #13 & #21 Acceptance Criteria: Volver a ti visual rhythm, layout, a
         `Secondary Hero CTA must display "Quiero saber más", got "${heroLinks[1].text}"`,
       );
       // Why: gold border visually links the secondary CTA to the editorial accent palette.
-      assert.match(
-        heroLinks[1].cls,
-        /\bborder-(?:gold(?:\/\d+)?|\[#7d5d28\](?:\/\d+)?)\b/,
+      const secondaryCtaTokens = heroLinks[1].cls.split(/\s+/).filter(Boolean);
+      assert.ok(
+        secondaryCtaTokens.some((cls) =>
+          /^border-(?:gold(?:\/\d+)?|\[#7d5d28\](?:\/\d+)?)$/.test(cls),
+        ),
         `Secondary Hero CTA must use gold border (border-[#7d5d28] or border-gold), got "${heroLinks[1].cls}"`,
       );
     },
@@ -282,9 +284,9 @@ test('Issues #13 & #21 Acceptance Criteria: Volver a ti visual rhythm, layout, a
         /\bborder-y\b/,
         `Closing quote must use border-y hairline, got "${quoteClass}"`,
       );
-      assert.match(
-        quoteClass,
-        /\bborder-(?:gold(?:\/\d+)?|\[#7d5d28\](?:\/\d+)?)\b/,
+      const quoteTokens = quoteClass.split(/\s+/).filter(Boolean);
+      assert.ok(
+        quoteTokens.some((cls) => /^border-(?:gold(?:\/\d+)?|\[#7d5d28\](?:\/\d+)?)$/.test(cls)),
         `Closing quote must use gold hairline border (border-gold or border-[#7d5d28]), got "${quoteClass}"`,
       );
     },
