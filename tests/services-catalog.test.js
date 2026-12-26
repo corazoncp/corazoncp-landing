@@ -449,15 +449,57 @@ test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary 
     const acercaSection = indexHtml.match(/<section id="acerca"[\s\S]*?<\/section>/)?.[0];
     assert.ok(acercaSection, 'Section #acerca must exist');
 
+    const portraitImgTag = acercaSection.match(
+      /<img\b[^>]*\bsrc="\/img\/seva-surpreet-portrait\.webp"[^>]*>/i,
+    )?.[0];
     assert.ok(
-      acercaSection.includes('src="/img/namaste-bio.webp"'),
-      'Section #acerca must use namaste-bio.webp',
+      portraitImgTag,
+      'Section #acerca must render <img src="/img/seva-surpreet-portrait.webp">',
     );
-    assert.match(
-      acercaSection,
-      /alt="Azucena Sánchez \(Seva Surpreet Kaur\) junto a su mentora Nam Nidhan Kaur"/,
-      'Section #acerca must include descriptive alt text with mentor Nam Nidhan Kaur',
+    assert.ok(
+      !acercaSection.includes('namaste-bio.webp'),
+      'Section #acerca must not reference namaste-bio.webp',
     );
+    assert.ok(
+      !acercaSection.includes('Nam Nidhan Kaur'),
+      'Section #acerca must not mention Nam Nidhan Kaur',
+    );
+
+    // Why: namaste-bio.webp is an unconsented third-party photo and must be removed from the public
+    // repo; seva-surpreet-portrait.webp stays <= 150 KiB to protect payload and LCP budgets.
+    const portraitAssetPath = path.resolve('public/img/seva-surpreet-portrait.webp');
+    assert.ok(
+      fs.existsSync(portraitAssetPath),
+      'public/img/seva-surpreet-portrait.webp must exist on disk',
+    );
+    assert.ok(
+      fs.statSync(portraitAssetPath).size <= 150 * 1024,
+      'public/img/seva-surpreet-portrait.webp must be <= 150 KiB',
+    );
+    const removedBioAssetPath = path.resolve('public/img/namaste-bio.webp');
+    assert.ok(
+      !fs.existsSync(removedBioAssetPath),
+      'public/img/namaste-bio.webp must not exist on disk (unconsented third-party photo)',
+    );
+
+    const widthAttr = portraitImgTag.match(/\bwidth="(\d+)"/i)?.[1];
+    const heightAttr = portraitImgTag.match(/\bheight="(\d+)"/i)?.[1];
+    assert.ok(
+      widthAttr && heightAttr,
+      'Portrait <img> must declare explicit numeric width and height attributes',
+    );
+    assert.ok(
+      Number(heightAttr) > Number(widthAttr),
+      `Portrait <img> must have portrait orientation (height > width), got ${widthAttr}x${heightAttr}`,
+    );
+    assert.match(portraitImgTag, /\bloading="lazy"/i, 'Portrait <img> must have loading="lazy"');
+    const portraitClasses = new Set(
+      (portraitImgTag.match(/\bclass="([^"]*)"/i)?.[1] ?? '').split(/\s+/).filter(Boolean),
+    );
+    for (const cls of ['object-cover', 'object-top']) {
+      assert.ok(portraitClasses.has(cls), `Portrait <img> class attribute must include "${cls}"`);
+    }
+
     assert.match(
       acercaSection,
       /<h2[^>]*>\s*Azucena Sánchez\s*<\/h2>/,
@@ -473,22 +515,43 @@ test('Slice 3 Acceptance Criteria: 5-Card Catalog, Brand Tokens & Complementary 
       'Section #acerca must not include rejected hybrid name "Azu Seva"',
     );
 
-    // Bio paragraphs verbatim keywords
-    assert.match(
-      acercaSection,
-      /directora y productora en la televisión nacional colombiana.*piloto automático/s,
-      'Bio paragraph 1 must describe Colombian TV trajectory and autopilot',
+    // Approved Dec 24 Spanish bio phrases
+    assert.ok(
+      acercaSection.includes('profesora registrada de Yoga Integral (RYT 200, Yoga Alliance)'),
+      'Bio must include approved RYT 200 Yoga Alliance phrase',
     );
-    assert.match(
-      acercaSection,
-      /Kundalini KRI.*Acceso a la consciencia.*Oidaterapia/s,
-      'Bio paragraph 2 must include Kundalini KRI and Acceso a la consciencia',
+    assert.ok(
+      acercaSection.includes('enfoque Oida de Vindra’s Academy of India'),
+      'Bio must include approved Oida / Vindra’s Academy of India phrase',
     );
-    assert.match(
-      acercaSection,
-      /despiertes tu propia brújula interna.*contribuir al mundo que habitamos/s,
-      'Bio paragraph 3 must include inner compass and closing clause on contributing to the world',
+    assert.ok(
+      acercaSection.includes(
+        'También ofrezco sesiones presenciales de bienestar y relajación mediante Barras de Access®',
+      ),
+      'Bio must include approved Access Bars® phrase',
     );
+
+    // Why: Access Bars® Practitioner (BP) trademark guidelines forbid claiming "facilito";
+    // the generic "Facilitadora de bienestar" subtitle remains allowed and untouched.
+    assert.doesNotMatch(
+      acercaSection,
+      /facilito/i,
+      'Section #acerca must not match /facilito/i (Access Bars® Practitioner trademark rule)',
+    );
+
+    const bioWrapperTag = acercaSection.match(
+      /Seva Surpreet Kaur — Facilitadora de bienestar[\s\S]*?<\/div>\s*(<div\b[^>]*>)/i,
+    )?.[1];
+    assert.ok(bioWrapperTag, 'Section #acerca must have a bio prose wrapper <div> after subtitle');
+    const bioWrapperClasses = new Set(
+      (bioWrapperTag.match(/\bclass="([^"]*)"/i)?.[1] ?? '').split(/\s+/).filter(Boolean),
+    );
+    for (const cls of ['text-left', 'text-pretty', 'md:text-justify']) {
+      assert.ok(
+        bioWrapperClasses.has(cls),
+        `Section #acerca bio prose wrapper class attribute must include "${cls}"`,
+      );
+    }
 
     // Section 06: Filosofía
     const filosofiaSection = indexHtml.match(/<section id="filosofia"[\s\S]*?<\/section>/)?.[0];
