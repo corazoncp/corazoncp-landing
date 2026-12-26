@@ -7,6 +7,7 @@ const ROUTES = [
   'dist/index.html',
   'dist/kundalini/index.html',
   'dist/volver-a-ti/index.html',
+  'dist/clases-grupales/index.html',
   'dist/descargo/index.html',
 ];
 
@@ -144,7 +145,7 @@ test('Issue #12 Acceptance Criteria: Self-hosted fonts, 404.html, meta/img dimen
   );
 
   await t.test(
-    'Criterion 3a: all 4 routes include <meta name="twitter:card" content="summary_large_image">',
+    'Criterion 3a: all 5 routes include <meta name="twitter:card" content="summary_large_image">',
     () => {
       for (const route of ROUTES) {
         const html = readHtml(route);

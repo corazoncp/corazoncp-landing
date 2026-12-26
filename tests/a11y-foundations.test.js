@@ -7,6 +7,7 @@ const ROUTES = [
   'dist/index.html',
   'dist/kundalini/index.html',
   'dist/volver-a-ti/index.html',
+  'dist/clases-grupales/index.html',
   'dist/descargo/index.html',
 ];
 
