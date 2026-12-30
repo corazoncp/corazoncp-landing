@@ -118,13 +118,15 @@ Prospective clients frequently experience the overwhelm, chronic stress, anxiety
 
 ### Section 05: Acerca de Azucena Sánchez / Seva Surpreet Kaur (Historia y Trayectoria)
 - **Identidad del Encabezado:** Se mantiene el nombre civil como titular principal **`Azucena Sánchez`** (H2). Se retira el prefijo "Azu" estrictamente de la línea de identidad espiritual, titulando **`Seva Surpreet Kaur — Facilitadora de bienestar`**.
-- **Fotografía:** Retrato junto a su mentora Nam Nidhan Kaur (`IMG_1994.HEIC` $\rightarrow$ `namaste-bio.webp`).
+- **Fotografía:** Retrato individual aprobado (`seva-surpreet-portrait.webp`, `900×1200`, `<= 150 KiB`, `aspect-[3/4] object-cover object-top`; reemplaza la foto anterior con Nam Nidhan Kaur).
 - **Narrativa Oficial Aprobada:**
-  > *«Tras años de trayectoria profesional como directora y productora en la televisión nacional colombiana, comencé a escuchar un profundo sentimiento de vacío y agotamiento: la señal ineludible del piloto automático.*
-  > 
-  > *Decidí saltar al vacío, transitando mi propia noche oscura para reconectar con el cuerpo, aquietar la mente y estudiar tecnologías milenarias: Tantra, Yoga (RYT200 / Kundalini KRI), Humanología, Acceso a la consciencia y Oidaterapia.*
-  > 
-  > *Hoy acompaño a personas no desde un mapa externo impuesto, sino facilitando que despiertes tu propia brújula interna y reconozcas que en tu propia energía reside la medicina para sanarte, y con ello, contribuir al mundo que habitamos.»*
+  > *«Sé lo que se siente cuando la mente no descansa, las emociones desbordan y el cuerpo pide un respiro. Hace tres años me sumergí en la práctica del yoga y encontré en el Kundalini Yoga un recurso fundamental en mi camino personal. Haber atravesado procesos de ansiedad, depresión e insomnio, además de habitar el mundo como una persona altamente sensible (PAS), forma parte de mi camino de regreso a la paz, al descanso y a mi soberanía interna. Esta experiencia es el mayor motor de mi enseñanza y el origen de mi empatía genuina.*
+  >
+  > *Soy profesora registrada de Yoga Integral (RYT 200, Yoga Alliance), actualmente en la etapa final de mi formación para la certificación como instructora de Kundalini Yoga por el Kundalini Research Institute (KRI), bajo la guía de la maestra Nam Nidhan Khalsa en la Escuela Narayan.*
+  >
+  > *Complemento este camino ofreciendo orientación espiritual y filosófica y mentorías, respaldadas por mi formación internacional en el enfoque Oida de Vindra’s Academy of India. También ofrezco sesiones presenciales de bienestar y relajación mediante Barras de Access® y técnicas corporales suaves.*
+  >
+  > *Mis clases son espacios cercanos e incluyentes de exploración y autoconocimiento, donde honramos tu ritmo mientras cultivas los recursos internos para liderar tu propio bienestar.»*
 
 ### Section 06: El Corazón como Portal (Propósito & Filosofía)
 - **Ajuste Conceptual:** Se retira la referencia a "Anahata chakra" y se reemplaza por **«Conecta con tu guía interno»**.
