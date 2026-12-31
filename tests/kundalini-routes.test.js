@@ -55,6 +55,19 @@ const ROUTE_SPECS = [
     expectedHeaderCurrentHref: null,
   },
   {
+    route: '/clases-grupales/',
+    file: 'clases-grupales/index.html',
+    title: 'Clases Grupales de Kundalini Yoga — El Corazón como Portal',
+    description:
+      'Clases grupales semanales de Kundalini Yoga con Seva Surpreet Kaur (miércoles 6:30 p. m., hora Colombia): presencial en Valledupar u online por Zoom.',
+    canonical: 'https://elcorazoncomoportal.com/clases-grupales/',
+    ogImage: 'https://elcorazoncomoportal.com/img/og-kundalini.jpg',
+    ogImageWidth: '1200',
+    ogImageHeight: '630',
+    ogImageAlt: 'Clases grupales de Kundalini Yoga con Seva Surpreet Kaur',
+    expectedHeaderCurrentHref: null,
+  },
+  {
     route: '/descargo/',
     file: 'descargo/index.html',
     title: 'Condiciones de Participación y Descargo — El Corazón como Portal',
@@ -578,7 +591,7 @@ test('Issue #6 built routes, metadata, navigation state, and page contracts', as
   });
 
   await t.test(
-    '/kundalini/ Card 2 renders active group classes without Próximamente pill and ungated WhatsApp inquiry link',
+    '/kundalini/ Card 2 renders active group classes without Próximamente pill and links in-tab to /clases-grupales/',
     () => {
       const html = readBuiltRoute('kundalini/index.html');
       const main = sectionById(html, 'main');
@@ -614,38 +627,32 @@ test('Issue #6 built routes, metadata, navigation state, and page contracts', as
         'Card 2 must not render a replacement rounded-full pill before <h2>',
       );
 
-      const waLinks = anchorTags(card2).filter((tag) =>
-        (attrValue(tag, 'href') ?? '').startsWith('https://wa.me/573215428972'),
+      // Why: Card 2 now mirrors Card 1 by routing visitors in-tab to /clases-grupales/ so schedule, modality, and inquiry details live on the dedicated landing page rather than an external WhatsApp jump.
+      const linksToGroupClasses = anchorTags(card2).filter(
+        (tag) => attrValue(tag, 'href') === '/clases-grupales/',
       );
-      assert.equal(waLinks.length, 1, 'Expected exactly one WhatsApp inquiry link inside Card 2');
+      assert.equal(
+        linksToGroupClasses.length,
+        1,
+        'Expected exactly one in-tab link to /clases-grupales/ inside Card 2',
+      );
 
-      const cta = waLinks[0];
+      const cta = linksToGroupClasses[0];
+      assert.notEqual(
+        attrValue(cta, 'target'),
+        '_blank',
+        'Card 2 /clases-grupales/ link must open in-tab without target="_blank"',
+      );
       assert.equal(
         attrValue(cta, 'data-disclaimer-gate'),
         null,
-        'Card 2 WhatsApp link must remain ungated',
+        'Card 2 /clases-grupales/ link must remain ungated',
       );
-      assert.equal(attrValue(cta, 'target'), '_blank');
-      const rel = new Set((attrValue(cta, 'rel') ?? '').split(/\s+/));
-      assert.ok(rel.has('noopener') && rel.has('noreferrer'));
 
-      const href = attrValue(cta, 'href') ?? '';
-      assert.equal(href.includes(' '), false, 'Card 2 WhatsApp href must not contain raw spaces');
-      const decodedText = new URL(href).searchParams.get('text') ?? '';
-      assert.ok(
-        decodedText.trim().length > 0,
-        'Card 2 WhatsApp href must include non-empty ?text=',
+      const waLinks = anchorTags(card2).filter((tag) =>
+        (attrValue(tag, 'href') ?? '').startsWith('https://wa.me/'),
       );
-      // Why: verifies approved CUJ 1 contract facts rather than volatile draft prose.
-      assert.match(decodedText, /Kundalini/i, 'Card 2 WhatsApp text must reference Kundalini');
-      assert.match(decodedText, /6:30/i, 'Card 2 WhatsApp text must reference 6:30 schedule');
-      assert.match(
-        decodedText,
-        /hora Colombia/i,
-        'Card 2 WhatsApp text must specify hora Colombia',
-      );
-      assert.match(decodedText, /Valledupar/i, 'Card 2 WhatsApp text must mention Valledupar');
-      assert.match(decodedText, /Zoom/i, 'Card 2 WhatsApp text must mention Zoom');
+      assert.equal(waLinks.length, 0, 'Card 2 must not contain direct https://wa.me/ links');
     },
   );
 
